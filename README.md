@@ -2,7 +2,9 @@
 
 ## Build inicial — F0 / M0.1
 
-Console C++17, sem dependências externas. Requer Windows x64, Visual Studio
+Console C++17. A M0.2 integra SDL3/GLM em verificações separadas e requer
+rede no primeiro configure; o console mantém somente a biblioteca padrão.
+Requer Windows x64, Visual Studio
 2022 ou Build Tools 2022 com Desktop C++, Windows SDK e CMake >= 3.28.
 Na raiz, em PowerShell:
 
@@ -10,6 +12,7 @@ Na raiz, em PowerShell:
 cmake --list-presets=all
 cmake --preset windows-x64
 cmake --build --preset windows-debug
+ctest --preset windows-debug
 & .\build\windows-x64\client\Debug\game_client.exe
 $LASTEXITCODE
 ```

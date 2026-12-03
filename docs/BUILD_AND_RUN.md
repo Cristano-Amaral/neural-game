@@ -1,4 +1,4 @@
-# Build e execução — M0.1
+# Build e execução — F0
 
 Requer Windows x64, Git, CMake >= 3.28, VS 2022 ou Build Tools 2022
 com Desktop C++ e Windows SDK. PowerShell na raiz:
@@ -27,4 +27,68 @@ Para repetir sem cache: `cmake --preset windows-x64 --fresh`.
 
 O primeiro configure no sandbox falhou com MSB4184, acesso ao Registro
 negado. Configure com --fresh e build passaram com permissão ampliada.
-Nenhum componente foi instalado ou baixado.
+Nenhum componente foi instalado ou baixado na M0.1.
+
+## M0.2 — Dependências e testes
+
+O primeiro configure agora requer rede para os dois assets oficiais abaixo.
+Não é necessário instalar SDL3 ou GLM globalmente. CMake baixa, verifica
+SHA-256 e extrai em `<binaryDir>/_deps`. As releases foram conferidas nas
+APIs `https://api.github.com/repos/libsdl-org/SDL/releases/tags/release-3.4.2`
+e `https://api.github.com/repos/g-truc/glm/releases/tags/1.0.2` (prerelease=false).
+
+| Dependência | Arquivo oficial | SHA-256 | Licença / vínculo |
+|---|---|---|---|
+| SDL 3.4.2 | [SDL3-3.4.2.tar.gz](https://github.com/libsdl-org/SDL/releases/download/release-3.4.2/SDL3-3.4.2.tar.gz) | `ef39a2e3f9a8a78296c40da701967dd1b0d0d6e267e483863ce70f8a03b4050c` | zlib, `LICENSE.txt`; `SDL3::SDL3-static` em `sdl_gpu_link_check` |
+| GLM 1.0.2 | [glm-1.0.2.zip](https://github.com/g-truc/glm/releases/download/1.0.2/glm-1.0.2.zip) | `77fff075c5ab0caf076fade41558c5458d9a242aba2b2076bb72008bdb51a35e` | MIT escolhida entre MIT/Happy Bunny, `copying.txt`; header-only `glm::glm` em `glm_math_test` |
+
+Comandos usuais na raiz, preservando os presets Windows x64/Debug:
+
+```powershell
+cmake --preset windows-x64
+cmake --build --preset windows-debug
+ctest --preset windows-debug
+& .\build\windows-x64\client\Debug\game_client.exe
+$LASTEXITCODE
+```
+
+O build preset agora inclui game_client e as duas verificações.
+`BUILD_TESTING` é ON por padrão (CTest). Com OFF, compile explicitamente
+`game_client`, pois o preset de build inclui os alvos de teste.
+
+### Reprodução exata da validação M0.2 em diretório novo
+
+```powershell
+if (Test-Path build/m0.2-windows-x64) { throw 'Escolha outro diretorio novo' }
+cmake --preset windows-x64 -B build/m0.2-windows-x64 -DFETCHCONTENT_QUIET=OFF
+cmake --build build/m0.2-windows-x64 --config Debug --target sdl_gpu_link_check glm_math_test game_client --parallel 4
+ctest --test-dir build/m0.2-windows-x64 -C Debug --output-on-failure --no-tests=error -V
+& .\build\m0.2-windows-x64\client\Debug\game_client.exe
+$LASTEXITCODE
+```
+
+MSVC/SDK/CMake/SO permanecem nas versões observadas acima, reconfirmadas
+no configure M0.2. Execução local usou permissão ampliada para MSBuild/rede.
+PkgConfig e LibUSB opcionais não foram encontrados; configure e build passaram.
+O teste SDL somente enumera backends compilados (2 nesta máquina);
+não cria dispositivo nem comprova suporte gráfico em execução.
+O mapa está em `build/m0.2-windows-x64/tests/Debug/sdl_gpu_link_check.map`.
+Logs locais (ignorados): `build/m0.2-evidence/{configure,build,ctest}.log`.
+
+### Rede restrita
+
+Em máquina com acesso, baixe os mesmos dois URLs e confira os SHA-256 acima
+com `Get-FileHash -Algorithm SHA256`. Transfira os arquivos sem modificá-los
+e confira novamente os hashes no destino antes de extrair. Extraia SDL para
+uma pasta contendo seu CMakeLists.txt e GLM para outra com seu CMakeLists.txt.
+Configure apontando explicitamente para essas fontes verificadas:
+
+```powershell
+cmake --preset windows-x64 -B build/offline -DFETCHCONTENT_SOURCE_DIR_SDL3=C:/deps/SDL3-3.4.2 -DFETCHCONTENT_SOURCE_DIR_GLM=C:/deps/glm
+cmake --build build/offline --config Debug --target sdl_gpu_link_check glm_math_test game_client
+ctest --test-dir build/offline -C Debug --output-on-failure --no-tests=error
+```
+
+Esse override não revalida o archive no FetchContent; a conferência manual
+anterior dos hashes é obrigatória. Não foi usado na validação T01, que baixou
+e verificou os arquivos diretamente em um build novo.

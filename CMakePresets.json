@@ -15,7 +15,16 @@
       "name": "windows-debug",
       "configurePreset": "windows-x64",
       "configuration": "Debug",
-      "targets": ["game_client"]
+      "targets": ["game_client", "sdl_gpu_link_check", "glm_math_test"]
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "windows-debug",
+      "configurePreset": "windows-x64",
+      "configuration": "Debug",
+      "output": { "outputOnFailure": true },
+      "execution": { "noTestsAction": "error" }
     }
   ]
 }
