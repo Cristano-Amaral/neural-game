@@ -1,5 +1,23 @@
 # Neural Game — pacote de preparação dos agentes
 
+## Build inicial — F0 / M0.1
+
+Console C++17, sem dependências externas. Requer Windows x64, Visual Studio
+2022 ou Build Tools 2022 com Desktop C++, Windows SDK e CMake >= 3.28.
+Na raiz, em PowerShell:
+
+```powershell
+cmake --list-presets=all
+cmake --preset windows-x64
+cmake --build --preset windows-debug
+& .\build\windows-x64\client\Debug\game_client.exe
+$LASTEXITCODE
+```
+
+Saída esperada: `Neural Game: inicializacao M0.1.` e retorno `0`.
+Veja [ambiente e reprodução](docs/BUILD_AND_RUN.md),
+[evidências](docs/TESTS.md) e [índice de milestones](docs/INDEX_MILESTONES.md).
+
 Extraia o ZIP e abra a pasta `neural-game` como raiz do projeto em cada ferramenta. Se já houver uma raiz para o projeto, copie seu conteúdo, inclusive as pastas com ponto, revisando arquivos existentes antes de substituir. O pacote contém instruções, skills e contexto para a preparação. O primeiro build será criado pela milestone M0.1 e validado conforme o plano da F0.
 
 | Ferramenta | Instruções do workspace | Skills |
