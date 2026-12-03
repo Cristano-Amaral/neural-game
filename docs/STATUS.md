@@ -18,7 +18,7 @@ Sem bloqueio técnico restante; MSBuild precisou de acesso ampliado ao Registro.
 Revisão humana concluída. Fechamento documental autorizado para novo commit
 e publicação na mesma branch; quebras Markdown da especificação preservadas
 com `<br>` em vez de espaços finais.
-M0.4 e G0 não executados. Não avançar sem autorização.
+G0 não aprovado. Não avançar sem autorização.
 Esforço humano e tempo automatizado total não instrumentados.
 
 ## M0.2 — Aprovada / Concluída
@@ -47,7 +47,8 @@ Branch `f0/m0.3-abstracao-minima-plataforma`; base
 `21a9d28419b1004407ebd13919c2d47ae5f93632` com M0.2 integrada/Concluída.
 Estado inicial: apenas a especificação M0.3 não versionada, preservada;
 três quebras Markdown com espaços convertidas para `<br>`.
-Entrega em diff local sem stage, commit ou push.
+Entrega M0.3 publicada em `21f3526`; conclusão em `ce4557e`, integrada
+pelo merge `aacd8c9` na base da M0.4.
 
 game_core portátil C++17, game_platform SDL concreto com RAII e main como
 composição. NEURAL_GAME_BUILD_CLIENT=OFF compila somente o núcleo sem
@@ -55,8 +56,35 @@ resolver SDL/GLM ou seus testes; modo padrão preserva versões e presets.
 Critérios e comandos em TESTS.md, reprodução em BUILD_AND_RUN.md.
 Build isolado, configure/build/link do cliente, execução com retorno 0 e
 regressão CTest (2/2) passaram no Windows x64/Debug. Diff revisado sem erros.
-Índice M0.3: **Em atualização** até revisão do responsável.
+Índice M0.3: **Concluída**, conforme fechamento integrado na base da M0.4.
 Limite: caminho de erro real de SDL_Init(0) avaliado por inspeção, sem
 reprodução determinística neste ambiente. Sem vídeo, janela, GPU ou loop.
 M0.4/G0 permanece pendente; não foi executado clone limpo nesta milestone.
 Esforço humano e tempo automatizado total não instrumentados.
+
+## M0.4 — Em validação; F0/G0 ainda não concluídos
+
+Tentativa 1, 2026-12-03, nesta sessão do Codex.
+Branch `f0/m0.4-build-primeiro-executavel`; base
+`aacd8c9d98d9af1ecef034d117846ade5aa82f09`, M0.1–M0.3 Concluídas/integradas.
+Somente a especificação M0.4 estava não versionada inicialmente; preservada,
+com três quebras Markdown convertidas de espaços finais para `<br>`.
+Sem stage, commit, push ou PR nesta execução.
+
+Novo smoke CTest do game_client real exige saída exata, retorno 0 e timeout
+de processo 5 s/CTest 10 s. Preservados cliente/núcleo/plataforma, presets,
+versões, hashes e verificações SDL GPU/GLM.
+Validado clone local inicialmente limpo da base, sem build/cache anterior,
+mais sobreposição dos dois arquivos de testes candidatos. Build Debug 0,
+CTest 3/3, duas execuções diretas 0 e build isolado do núcleo 0, sem SDL/GLM.
+Build/testes não acrescentaram mudanças além dos dois arquivos sobrepostos.
+Isso não é validação de commit M0.4 nem árvore final limpa de revisão versionada.
+
+Índice M0.4: **Em atualização**; candidata pronta para revisão.
+G0 pendente: publicar uma revisão M0.4, repetir os testes em clone limpo
+dessa revisão antes do merge, registrar evidências e obter aprovação de M0.4/G0.
+Comandos exatos em BUILD_AND_RUN.md; matriz G0/handoff em phases/F0.md;
+saídas, identificação da candidata e limites em TESTS.md.
+Tempos conhecidos: configure 51,4 s + geração 0,7 s (inclui downloads/probes),
+build Debug 29,99 s; CTest 0,32 s. Downloads sem medição separada; esforço
+humano e tempo total não instrumentados. Não iniciar fase posterior.

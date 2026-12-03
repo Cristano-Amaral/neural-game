@@ -7,6 +7,7 @@ com Desktop C++ e Windows SDK. PowerShell na raiz:
 cmake --list-presets=all
 cmake --preset windows-x64
 cmake --build --preset windows-debug
+ctest --preset windows-debug --no-tests=error -V
 & .\build\windows-x64\client\Debug\game_client.exe
 $LASTEXITCODE
 ```
@@ -136,3 +137,99 @@ Logs locais ignorados em `build/m0.3-evidence/`. Caminho de falha de SDL_Init(0)
 revisado por inspeção; sem reprodução determinística de falha real neste ambiente.
 Não se ativa outro subsistema ou adiciona-se uma opção de falha ao produto
 para provocar erro artificial. Clone limpo/G0 permanece na M0.4.
+
+## M0.4 — Reprodução em clone novo e confirmação do G0
+
+Pré-requisitos: Windows x64, Git, CMake >= 3.28 e Visual Studio 2022 ou
+Build Tools 2022 com Desktop C++ e Windows SDK. PowerShell comum basta;
+o IDE não precisa estar aberto. O primeiro configure requer acesso aos
+assets SDL/GLM fixados na tabela M0.2; não se exige instalação global delas.
+Esta execução reconfirmou Windows 10.0.26300 X64, Git 2.46.2.windows.1,
+CMake 3.31.6-msvc6, VS Community 17.14.37614.0, MSVC 19.44.35228.0,
+MSBuild 17.14.51 e SDK 10.0.26100.0. Caminhos da toolchain permanecem os
+registrados acima; comandos MSBuild/rede usaram permissão ampliada no harness.
+SDL 3.4.2 estática (zlib) e GLM 1.0.2 header-only (MIT) preservadas, com os
+mesmos URLs/SHA-256. C++17 por alvo; gerador Visual Studio 17 2022, x64, Debug.
+
+### Candidata efetivamente executada, ainda sem commit M0.4
+
+O destino `build/m0.4-candidate` estava ausente. Foi feito clone local novo
+sem cópia de build/cache, inicialmente limpo e em
+`aacd8c9d98d9af1ecef034d117846ade5aa82f09`. Foram sobrepostos somente
+`tests/CMakeLists.txt` e `tests/game_client_smoke.cmake` do checkout principal.
+Hashes antes/depois da cópia conferidos; os documentos foram revisados no
+checkout principal. Portanto, isto valida a base mais os dois arquivos
+candidatos, não um commit contendo M0.4 e não um clone final limpo para G0.
+
+Comandos usados (da raiz C:/dev/neural-game):
+
+```powershell
+git clone --no-local --single-branch --branch f0/m0.4-build-primeiro-executavel C:/dev/neural-game C:/dev/neural-game/build/m0.4-candidate
+Copy-Item tests/CMakeLists.txt build/m0.4-candidate/tests/CMakeLists.txt
+Copy-Item tests/game_client_smoke.cmake build/m0.4-candidate/tests/game_client_smoke.cmake
+cmake --preset windows-x64 -S build/m0.4-candidate -B build/m0.4-candidate/build/windows-x64 -DFETCHCONTENT_QUIET=OFF
+Push-Location build/m0.4-candidate
+cmake --build --preset windows-debug --parallel 4
+ctest --preset windows-debug --no-tests=error -V
+& .\build\windows-x64\client\Debug\game_client.exe
+$LASTEXITCODE
+& .\build\windows-x64\client\Debug\game_client.exe
+$LASTEXITCODE
+cmake --preset windows-x64 -B build/core-only -DNEURAL_GAME_BUILD_CLIENT=OFF
+cmake --build build/core-only --config Debug --target game_core
+git status --short --branch
+Pop-Location
+```
+
+Binário real testado:
+`C:\dev\neural-game\build\m0.4-candidate\build\windows-x64\client\Debug\game_client.exe`.
+O modo isolado foi configurado em diretório novo antes do build completo,
+sem `_deps` e sem entradas SDL/GLM/FetchContent no cache isolado.
+Logs locais ignorados em `build/m0.4-evidence/`. A sequência acima agrupa
+os mesmos comandos por finalidade; resultados e ordem observada em TESTS.md.
+
+### Confirmação obrigatória após commit/push e antes do merge
+
+Ainda não executada: a revisão versionada com M0.4 não existe nesta entrega.
+No checkout da implementação, depois de publicar o commit a validar:
+
+```powershell
+$revisionToValidate = (git rev-parse HEAD).Trim()
+$validationDir = Join-Path $PWD ('build/g0-versioned-' + $revisionToValidate.Substring(0, 8))
+if (Test-Path $validationDir) { throw 'Use um destino novo, sem build/cache anterior' }
+git clone --single-branch --branch f0/m0.4-build-primeiro-executavel https://github.com/Cristano-Amaral/neural-game.git $validationDir
+if ($LASTEXITCODE -ne 0) { throw 'Clone falhou' }
+Push-Location $validationDir
+try {
+    git checkout --detach $revisionToValidate
+    if ($LASTEXITCODE -ne 0) { throw 'Revisao publicada nao encontrada' }
+    git rev-parse HEAD
+    if (git status --porcelain) { throw 'Clone inicial nao esta limpo' }
+    cmake --preset windows-x64 -DFETCHCONTENT_QUIET=OFF
+    if ($LASTEXITCODE -ne 0) { throw 'Configure falhou' }
+    cmake --build --preset windows-debug --parallel 4
+    if ($LASTEXITCODE -ne 0) { throw 'Build falhou' }
+    ctest --preset windows-debug --no-tests=error -V
+    if ($LASTEXITCODE -ne 0) { throw 'CTest falhou' }
+    1..2 | ForEach-Object {
+        & .\build\windows-x64\client\Debug\game_client.exe
+        if ($LASTEXITCODE -ne 0) { throw 'Execucao direta falhou' }
+    }
+    cmake --preset windows-x64 -B build/core-only -DNEURAL_GAME_BUILD_CLIENT=OFF
+    if ($LASTEXITCODE -ne 0) { throw 'Configure isolado falhou' }
+    cmake --build build/core-only --config Debug --target game_core
+    if ($LASTEXITCODE -ne 0) { throw 'Build isolado falhou' }
+    if (Test-Path build/core-only/_deps) { throw 'Dependencias no modo isolado' }
+    if (Select-String build/core-only/CMakeCache.txt -Pattern 'FETCHCONTENT|SDL3|GLM') { throw 'Cache isolado inesperado' }
+    git status --short --branch
+    if (git status --porcelain) { throw 'Clone final nao esta limpo' }
+} finally {
+    Pop-Location
+}
+```
+
+Registrar a revisão completa, as saídas/códigos e a limpeza no relatório
+complementar de TESTS.md antes do merge. O smoke exige a mensagem e retorno 0;
+as duas execuções diretas também devem mostrar a mensagem da M0.1.
+Não copiar arquivos locais para esse clone versionado. Aprovação de M0.4 e G0
+pertence ao responsável; F0 continua em validação até o G0 aprovado.

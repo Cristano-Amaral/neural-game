@@ -302,3 +302,180 @@ PR previsto: base main, origem f0/m0.3-abstracao-minima-plataforma.
 Objetivo: isolar núcleo portátil e ciclo de vida SDL. Mudanças: game_core,
 game_platform RAII, composição em main, modo sem cliente/dependências,
 documentação e regressões T01–T05 acima. Nenhum PR/publicação feito nesta execução.
+
+# Evidências — F0/M0.4
+
+Tentativa 1, 2026-12-03; sessão atual do Codex.
+Branch `f0/m0.4-build-primeiro-executavel`.
+Base `aacd8c9d98d9af1ecef034d117846ade5aa82f09`.
+M0.1–M0.3 Concluídas e integradas: merge-base --is-ancestor com f73d5e8,
+291a0dc e ce4557e retornou 0 em cada caso. Apenas a especificação M0.4
+estava não versionada antes desta execução, preservada com quebras `<br>`.
+Sem stage, commit, push ou PR. G0 não aprovado; F0 não concluída.
+
+## Revisão efetivamente testada
+
+Não há commit M0.4 testado. Foi validada a base acima mais dois arquivos
+candidatos, copiados do checkout da implementação para um clone novo local:
+
+```powershell
+git clone --no-local --single-branch --branch f0/m0.4-build-primeiro-executavel C:/dev/neural-game C:/dev/neural-game/build/m0.4-candidate
+Copy-Item tests/CMakeLists.txt build/m0.4-candidate/tests/CMakeLists.txt
+Copy-Item tests/game_client_smoke.cmake build/m0.4-candidate/tests/game_client_smoke.cmake
+```
+
+Clone retornou 0, HEAD aacd8c9d98d9af1ecef034d117846ade5aa82f09;
+`git status --porcelain` inicialmente vazio e build/ ausente.
+A opção --no-local obtém objetos Git sem copiar diretórios gerados do checkout.
+Somente os dois arquivos acima foram sobrepostos; documentação revisada no
+checkout principal. SHA-256 bruto das cópias idêntico antes/depois dos testes:
+
+| Arquivo candidato | SHA-256 observado |
+|---|---|
+| tests/CMakeLists.txt | `517d01e2eecacf2143549c5a64c2e5d4914e81e5b22ec422e505ccf14b9b24ce` |
+| tests/game_client_smoke.cmake | `83d1828024f7aac69375ff5528eed9951bbf040ae61929831e6ec86436b40d25` |
+
+Isso identifica a candidata sem apresentá-la como validação de commit.
+
+## Ambiente M0.4
+
+Windows 10.0.26300 X64, Git 2.46.2.windows.1, CMake 3.31.6-msvc6,
+VS Community 2022 instalação 17.14.37614.0, MSBuild 17.14.51,
+MSVC C/C++ 19.44.35228.0 Hostx64/x64, Windows SDK 10.0.26100.0.
+Versões reconfirmadas por comandos de inventário e configure; caminhos
+completos em BUILD_AND_RUN.md. Gerador Visual Studio 17 2022, x64, Debug.
+Harness exigiu permissão ampliada para toolchain/rede. Nenhum componente
+instalado, nenhum IDE ou serviço do jogo iniciado para executar o cliente.
+
+## M0.4-T01 — Configure em clone novo — Passou na candidata; G0 pendente
+
+Da raiz C:/dev/neural-game, após o clone e as cópias acima:
+
+```powershell
+cmake --preset windows-x64 -S build/m0.4-candidate -B build/m0.4-candidate/build/windows-x64 -DFETCHCONTENT_QUIET=OFF
+```
+
+Código 0. Sem build/cache no clone antes do configure; nenhum override
+FETCHCONTENT_SOURCE_DIR. FetchContent baixou os assets fixados, registrou
+`verifying file...` e extração. Get-FileHash -Algorithm SHA256 nos arquivos
+obtidos em `_deps/*-subbuild/*-populate-prefix/src/` confirmou:
+- SDL3-3.4.2.tar.gz: ef39a2e3f9a8a78296c40da701967dd1b0d0d6e267e483863ce70f8a03b4050c.
+- glm-1.0.2.zip: 77fff075c5ab0caf076fade41558c5458d9a242aba2b2076bb72008bdb51a35e.
+
+Sem instalação global SDL/GLM. SDL estática; GPU compilada; GLM header-only.
+PkgConfig/LibUSB opcionais não encontrados; não impediram o configure/build.
+Configure 51,4 s + geração 0,7 s, incluindo downloads/probes; tempo de download
+não medido separadamente. Log: `build/m0.4-evidence/configure.log`.
+Falta repetir sobre commit M0.4 publicado, sem sobreposição local.
+
+## M0.4-T02 — Build Debug e três testes CTest — Passou na candidata
+
+Com diretório de trabalho `C:/dev/neural-game/build/m0.4-candidate`:
+
+```powershell
+cmake --build --preset windows-debug --parallel 4
+ctest --preset windows-debug --no-tests=error -V
+```
+
+Build/compilação/link: código 0, 29,986 s medidos por Stopwatch.
+Produzidos game_core.lib, SDL3-static.lib, game_platform.lib, game_client.exe
+mais executáveis de verificações SDL/GLM; sem avisos/erros reportados no build.
+Binário real: `C:\dev\neural-game\build\m0.4-candidate\build\windows-x64\client\Debug\game_client.exe`.
+CTest: código 0, `100% tests passed, 0 tests failed out of 3`, total 0,32 s.
+- sdl_gpu_link_check: Passed, 0,09 s; backends compilados: 2.
+- glm_math_test: Passed, 0,05 s; dot=32, cross=(-3,6,-3).
+- game_client_smoke: Passed, 0,11 s; saída exata, retorno 0, término em até 5 s.
+
+CTest lista caminho do game_client Debug via TARGET_FILE; script CMake
+verifica RESULT_VARIABLE exatamente 0 e stdout com normalização CRLF/LF.
+Timeout interno execute_process 5 s, timeout CTest explícito 10 s.
+Logs: `build/m0.4-evidence/build.log` e `ctest.log`.
+
+Controles negativos adicionais (sem alterar produto), no mesmo clone:
+
+```powershell
+cmake -DCLIENT_EXECUTABLE=C:/Windows/System32/where.exe -P tests/game_client_smoke.cmake
+$cmakeExePath = (Get-Command cmake).Source
+cmake "-DCLIENT_EXECUTABLE=$cmakeExePath" -P tests/game_client_smoke.cmake
+```
+
+Ambos retornaram 1, como esperado: primeiro detectou processo com retorno 2;
+segundo rejeitou stdout de uso do CMake. Confirma rejeição de retorno não zero
+e de saída incorreta. O controle de timeout foi inspecionado, sem execução
+artificial de travamento; o cliente real completou dentro do limite.
+
+## M0.4-T03 — Duas execuções diretas — Passou na candidata
+
+No PowerShell, no clone candidato, comando do loop efetivamente executado:
+
+```powershell
+1..2 | ForEach-Object {
+    $clientOutput = & .\build\windows-x64\client\Debug\game_client.exe
+    $clientResult = $LASTEXITCODE
+    Write-Output "DIRECT_RUN=$_ OUTPUT=$clientOutput EXIT=$clientResult"
+    if ($clientResult -ne 0 -or $clientOutput -ne 'Neural Game: inicializacao M0.1.') {
+        throw 'Regressao na execucao direta'
+    }
+}
+```
+
+Saídas reais:
+`DIRECT_RUN=1 OUTPUT=Neural Game: inicializacao M0.1. EXIT=0`
+`DIRECT_RUN=2 OUTPUT=Neural Game: inicializacao M0.1. EXIT=0`.
+Processos independentes invocados pelo PowerShell, sem IDE ou serviço de jogo.
+Depende das bibliotecas de runtime Debug instaladas com a toolchain, não de
+uma instância do Visual Studio em execução. Não é pacote de distribuição Release.
+
+## M0.4-T04 — Núcleo isolado novo — Passou na candidata
+
+No mesmo clone, build/core-only estava ausente; estes comandos foram executados
+após configure padrão e antes da compilação completa:
+
+```powershell
+cmake --preset windows-x64 -B build/core-only -DNEURAL_GAME_BUILD_CLIENT=OFF
+cmake --build build/core-only --config Debug --target game_core
+```
+
+Configure e build: código 0. Configure 2,5 s, geração 0,1 s.
+Produziu `build/core-only/client/src/core/Debug/game_core.lib`.
+Test-Path build/core-only/_deps retornou falso. Select-String no cache por
+`FETCHCONTENT|SDL3|GLM|CMAKE_C_COMPILER:` não encontrou entradas.
+Saída: `CORE_ISOLADO_SEM_DEPENDENCIAS=OK`. Não resolveu SDL/GLM, mesmo com
+build completo presente em outro diretório: núcleo não usa seu cache.
+Inspeção de CMake/includes preservados: game_core sem target_link_libraries,
+header somente string_view, implementação somente seu header; cliente aponta
+para núcleo e plataforma, SDL privada na plataforma. Sem SDL, GLM, GPU, rede
+ou APIs de SO no núcleo. Modo isolado não registra testes dependentes.
+Logs: `build/m0.4-evidence/core-configure.log` e `core-build.log`.
+
+## M0.4-T05 — Estado do clone e revisão — Parcial para G0
+
+Após build/testes, status do clone igual ao estado logo após sobreposição:
+` M tests/CMakeLists.txt` e `?? tests/game_client_smoke.cmake`.
+Hashes dos dois arquivos idênticos aos de antes; nenhum outro arquivo
+alterado ou não versionado apareceu. `git diff --check` no clone: 0.
+Portanto builds/testes não sujaram adicionalmente a árvore, mas ela contém
+as mudanças candidatas: não é uma árvore limpa da revisão M0.4 versionada.
+A confirmação estrita do G0 continua pendente após commit/push e antes do merge.
+
+Checkout principal: diff e arquivos novos revisados; `git diff --check`: 0;
+status confirma branch correta, somente arquivos da milestone. Downloads,
+binários, clone candidato e logs ficam em build/, ignorado. Preservados overview,
+agentes, código do produto, presets e dependências fixadas. Índice M0.4
+Em atualização; STATUS Em validação; handoff provisório em phases/F0.md.
+Especificação nova incluída no roteiro Git, sem alterar requisitos; suas
+três quebras intencionais foram convertidas para `<br>` sem espaços finais.
+
+## G0 e parecer
+
+Candidata pronta para revisão, Em validação. G0/F0 não concluídos.
+M0.1–M0.3 Concluídas na base; M0.4 aguarda aprovação. Build, link, três testes,
+duas execuções e independência do núcleo comprovados na candidata identificada.
+Faltam revisão versionada publicada com M0.4, clone limpo dela sem sobreposição,
+repetição dos comandos e registro do SHA/árvore limpa antes do merge, mais
+aprovação M0.4/G0. Procedimento exato em BUILD_AND_RUN.md, seção M0.4.
+Matriz por critério e handoff provisório em phases/F0.md. Não houve publicação,
+merge, avanço de fase, janela ou GPU em execução. Falha real de SDL_Init(0)
+permanece limitação de inspeção herdada da M0.3.
+Estimativa M0.4: 30 min; realizado humano/total não instrumentado. Tempos
+conhecidos acima; espera de download não medida separadamente do configure.
