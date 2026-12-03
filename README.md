@@ -1,0 +1,34 @@
+# Neural Game — pacote de preparação dos agentes
+
+Extraia o ZIP e abra a pasta `neural-game` como raiz do projeto em cada ferramenta. Se já houver uma raiz para o projeto, copie seu conteúdo, inclusive as pastas com ponto, revisando arquivos existentes antes de substituir. O pacote contém instruções, skills e contexto para a preparação. O primeiro build será criado pela milestone M0.1 e validado conforme o plano da F0.
+
+| Ferramenta | Instruções do workspace | Skills |
+|---|---|---|
+| Codex | `AGENTS.md` | `.agents/skills/` |
+| Cursor | `AGENTS.md` | `.agents/skills/` em versões com suporte ao caminho compartilhado. Alternativa para versões que só encontrem o caminho próprio: copiar as pastas das skills para `.cursor/skills/`. |
+| Google Antigravity | `AGENTS.md` | `.agents/skills/` |
+| Qwen Code | `AGENTS.md` com `QWEN.md` como entrada de compatibilidade | `.agents/skills/` em versões com suporte ao caminho compartilhado. Alternativa para versões que só encontrem o caminho próprio: copiar as pastas para `.qwen/skills/`. |
+| Claude Code | `CLAUDE.md` importa `AGENTS.md` | `.claude/skills/` |
+
+Use versões com suporte a Agent Skills. Abra uma sessão nova na raiz após extrair. As cópias do Claude são arquivos comuns para funcionar também no Windows. Edite primeiro em `.agents/skills/` e replique a pasta alterada em `.claude/skills/`. A configuração é local ao projeto. Para IDEs, use o modo Agent e confirme que o diretório aberto é a raiz. Para CLIs, inicie o processo nessa pasta.
+
+## Verificação inicial em cada ferramenta
+
+Peça ao agente: “Leia as instruções do Neural Game e faça um inventário, sem alterar arquivos. Diga qual é o estado da F0, quais são os limites da fase e quais skills aparecem na sessão.” Quando disponível, abra o catálogo de skills da ferramenta e localize os quatro nomes abaixo. A ferramenta pode descobrir a skill por nome ou precisar que você mencione o arquivo. Se a descoberta automática falhar, peça que leia diretamente `.agents/skills/<nome>/SKILL.md`. No Claude Code, `/memory` ajuda a verificar a origem das instruções.
+
+| Skill | Uso |
+|---|---|
+| `neural-game-milestone` | Executar ou revisar uma milestone autorizada. |
+| `neural-game-build` | Configurar, testar ou diagnosticar o build e a fronteira do núcleo. |
+| `neural-game-debug` | Reproduzir falhas e produzir evidências de diagnóstico. |
+| `neural-game-performance` | Medir e avaliar uma otimização autorizada, a partir de um gargalo real. |
+
+Veja [estado inicial](docs/STATUS.md), [overview](docs/OVERVIEW.md) e [aplicação das referências da masterclass](docs/REFERENCIAS_DE_DESENVOLVIMENTO.md).
+
+Documentação das ferramentas
+
+- [Codex — Skills](https://developers.openai.com/codex/skills/)
+- [Cursor — lançamento do suporte a skills](https://cursor.com/changelog/2-4) e [caminhos de descoberta](https://proskills.dev/cursor-skills)
+- [Antigravity — regras](https://antigravity.google/docs/learn/prompting) e [skills](https://antigravity.google/docs/skills/)
+- [Qwen Code — contexto](https://qwenlm.github.io/qwen-code-docs/en/users/features/memory/) e [skills](https://qwenlm.github.io/qwen-code-docs/en/users/features/skills/)
+- [Claude Code — contexto](https://code.claude.com/docs/en/memory) e [skills](https://code.claude.com/docs/en/skills)
