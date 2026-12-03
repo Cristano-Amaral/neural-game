@@ -33,6 +33,8 @@ env/
 *.egg-info/
 
 # C++
+.vs/
+CMakeUserPresets.json
 build/
 cmake-build-*/
 *.o
