@@ -166,3 +166,139 @@ contexto, dispositivo ou renderização. Sem game_core ou plataforma implementad
 Clone limpo/G0 permanece M0.4; aprovação da M0.2 pertence ao responsável.
 Comandos usuais por presets e alternativa de rede restrita em BUILD_AND_RUN.md.
 Esforço humano e tempo total não instrumentados; tempos conhecidos acima.
+
+# Evidências — F0/M0.3
+
+Tentativa 1, 2026-12-03, sessão atual do Codex.
+Branch `f0/m0.3-abstracao-minima-plataforma`.
+Base `21a9d28419b1004407ebd13919c2d47ae5f93632`, merge da M0.2.
+`git merge-base --is-ancestor 291a0dc HEAD`: 0; M0.2 integrada e Concluída
+no índice. Apenas a especificação M0.3 estava não versionada inicialmente.
+Trechos antigos de M0.2 ainda em validação foram alinhados ao estado integrado.
+Ambiente: Windows 10.0.26300 X64, Git 2.46.2.windows.1, CMake 3.31.6-msvc6,
+MSVC C/C++ 19.44.35228.0 (Hostx64/x64), SDK 10.0.26100.0, VS 2022,
+MSBuild 17.14.51. Comandos de toolchain/rede usaram permissão ampliada.
+
+## M0.3-T01 — Build isolado sem dependências — Passou
+
+```powershell
+if (Test-Path build/m0.3-core-only) { throw 'Build isolado deve ser novo' }
+cmake --preset windows-x64 -B build/m0.3-core-only -DNEURAL_GAME_BUILD_CLIENT=OFF
+cmake --build build/m0.3-core-only --config Debug --target game_core
+```
+
+Configure e build: código 0. CMake detectou somente compilador C++; configure
+6,5 s e geração 0,1 s. Compilou startup.cpp e produziu
+`build/m0.3-core-only/client/src/core/Debug/game_core.lib`.
+Verificações adicionais: Test-Path de `_deps` retornou falso;
+Select-String no CMakeCache.txt por `FETCHCONTENT|SDL3|GLM|CMAKE_C_COMPILER:`
+não encontrou entradas. Saídas: `CORE_ONLY_NO_DEPS=OK` e
+`CORE_CACHE_NO_FETCHCONTENT_SDL_GLM_C=OK`.
+Não houve obtenção/resolução SDL/GLM nem uso de cache de dependências prévio.
+A pasta de build era nova; o CMake não incluiu Dependencies.cmake.
+Projetos gerados contêm game_core e utilitários CMake/CTest, sem cliente,
+plataforma ou testes SDL/GLM. CTest habilitado não causa resolução de bibliotecas.
+Logs: `build/m0.3-evidence/core-configure.log` e `core-build.log`.
+
+## M0.3-T02 — Direção dos vínculos e headers — Passou por inspeção
+
+Comando: `rg -n '^#include|target_link_libraries|target_include_directories|add_library' client`.
+Núcleo: startup.hpp inclui somente string_view, startup.cpp somente startup.hpp;
+CMake de game_core não tem target_link_libraries. Não há SDL, GLM, rede ou SO
+no núcleo. stdcpp17 e include somente client/src/core confirmados nos projetos
+game_core.vcxproj dos builds isolado e padrão por Select-String.
+Fronteira pública da plataforma inclui somente string_view, retorna bool e
+string_view e não contém tipos SDL. Includes SDL estão em sdl_platform.cpp.
+main inclui somente startup.hpp, sdl_platform.hpp e iostream.
+
+Vínculos CMake:
+- game_client PRIVATE game_core game_platform.
+- game_platform PRIVATE SDL3::SDL3-static.
+- game_core sem vínculo com plataforma ou dependências externas.
+
+Projetos gerados confirmam includes do cliente somente core/platform;
+includes SDL aparecem apenas em game_platform (e no teste SDL já existente).
+Link final do cliente lista game_core.lib, game_platform.lib e SDL3-static.lib
+pela dependência estática transitiva, sem transferir includes SDL ao main.
+Presets e cmake/Dependencies.cmake sem alterações: versões e hashes preservados.
+
+## M0.3-T03 — Cliente padrão e ciclo de vida — Passou; erro por inspeção
+
+```powershell
+if (Test-Path build/m0.3-windows-x64) { throw 'Build padrao deve ser novo' }
+cmake --preset windows-x64 -B build/m0.3-windows-x64 -DFETCHCONTENT_QUIET=OFF
+cmake --build build/m0.3-windows-x64 --config Debug --target game_client sdl_gpu_link_check glm_math_test --parallel 4
+& .\build\m0.3-windows-x64\client\Debug\game_client.exe
+$clientCode = $LASTEXITCODE
+Write-Output "GAME_CLIENT_EXIT=$clientCode"
+```
+
+Configure, build/link e execução: código 0 em cada etapa.
+Configure padrão: 46,2 s, geração 0,7 s; novos downloads FetchContent com
+validação de hash e releases SDL 3.4.2/GLM 1.0.2. PkgConfig e LibUSB opcionais
+não encontrados, sem impedir o build. Produzidos game_core.lib,
+game_platform.lib e client/Debug/game_client.exe, além das verificações.
+Saída real: `Neural Game: inicializacao M0.1.` e `GAME_CLIENT_EXIT=0`.
+Sem avisos/erros reportados na compilação/link.
+
+Inspeção de main e sdl_platform.cpp: proprietário criado na thread principal,
+SDL_SetMainReady seguido de SDL_Init(0), nenhum subsistema de vídeo;
+SDL_Quit no destrutor tanto no sucesso quanto no retorno antecipado de erro.
+Se SDL_Init retornar false, initialized() é false; erro SDL é consumido antes
+da limpeza e main retorna 1 com `Neural Game: falha em SDL_Init(0): ...` em stderr.
+O contrato de SDL_Quit no SDL_init.h da release autoriza chamada após erro
+na inicialização. SDL_MAIN_HANDLED permanece privado ao .cpp.
+
+Não foi identificada uma forma determinística aplicável de falhar SDL_Init(0)
+neste ambiente sem injeção artificial ou ativar subsistemas fora do escopo.
+O caminho de erro foi somente inspecionado, não executado; não há alegação de
+falha real reproduzida. Nenhuma opção artificial de falha foi adicionada ao cliente.
+Referências oficiais: https://wiki.libsdl.org/SDL3/SDL_Init e
+https://wiki.libsdl.org/SDL3/SDL_SetMainReady; contrato SDL_Quit conferido também
+no header local da release 3.4.2. Sem validação de vídeo/driver/dispositivo.
+Logs: `build/m0.3-evidence/client-configure.log` e `client-build.log`.
+
+## M0.3-T04 — Regressão CTest Debug — Passou
+
+```powershell
+ctest --test-dir build/m0.3-windows-x64 -C Debug --output-on-failure --no-tests=error -V
+```
+
+Código 0; `100% tests passed, 0 tests failed out of 2`, tempo 0,18 s.
+- sdl_gpu_link_check: Passed (0,06 s); backends compilados: 2.
+- glm_math_test: Passed (0,04 s); dot=32, cross=(-3,6,-3).
+
+Testes encontrados e executados; nenhum caso de zero testes foi contado
+como aprovação. Fontes/registro dos testes da M0.2 preservados.
+Log: `build/m0.3-evidence/ctest.log`.
+
+## M0.3-T05 — Diff e documentação — Passou
+
+`git diff --check`: 0. `git status --short --branch`: branch correta, somente
+alterações da milestone e especificação nova, sem artefatos no diff.
+Conteúdo dos arquivos novos, includes, vínculos e documentos revisados.
+Marcadores .gitkeep removidos somente de core/platform, agora com conteúdo.
+Especificação preexistente preservada, com três quebras de Markdown convertidas
+para `<br>` em vez de espaços finais. Overview e arquivos dos agentes preservados.
+Índice: M0.1/M0.2 Concluídas; M0.3 Em atualização com link à especificação.
+STATUS e plano F0 registram M0.3 Em validação; sem commit ou push.
+
+```powershell
+git check-ignore -v build/m0.3-core-only/client/src/core/Debug/game_core.lib build/m0.3-windows-x64/_deps/sdl3-src/LICENSE.txt build/m0.3-evidence/client-build.log
+```
+
+Código 0; três caminhos cobertos por `.gitignore:38:build/`.
+Sem mudança em .gitignore, CMakePresets.json ou cmake/Dependencies.cmake.
+
+## Parecer M0.3 e próximo gate
+
+Pronta para revisão, Em validação. Limite conhecido: caminho de falha de
+inicialização inspecionado, sem falha real induzida. Build/execução Windows x64
+comprovados nos modos pertinentes, sem alegar aprovação do responsável.
+Clone limpo/G0 permanece na M0.4; janela, GPU em execução, shaders, renderização,
+loop, câmera, rede e servidor não implementados. Tempo humano e total não
+instrumentados; tempos conhecidos registrados acima.
+PR previsto: base main, origem f0/m0.3-abstracao-minima-plataforma.
+Objetivo: isolar núcleo portátil e ciclo de vida SDL. Mudanças: game_core,
+game_platform RAII, composição em main, modo sem cliente/dependências,
+documentação e regressões T01–T05 acima. Nenhum PR/publicação feito nesta execução.

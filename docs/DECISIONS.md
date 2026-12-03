@@ -13,7 +13,7 @@ Fase/milestone: F0/M0.1, tentativa 1, 2026-12-03.
 
 ## ADR-002 — Releases fixadas de SDL3 e GLM
 
-Status: implementada; em validação pelo responsável.
+Status: aceita; M0.2 integrada e Concluída na base `21a9d28` da M0.3.
 Fase/milestone: F0/M0.2, tentativa 1, 2026-12-03; base `8aa7e6a`.
 
 Decisão: FetchContent com assets oficiais de SDL 3.4.2 e GLM 1.0.2,
@@ -43,3 +43,35 @@ Sem `SDL_Init`, janela, contexto ou dispositivo. Não valida hardware/driver.
 GLM verifica dot e cross conhecidos, tolerância 1e-5 e rejeição de não finitos.
 CTest registra ambos, timeout de 10 s; preset falha se não encontrar testes.
 `game_client` permanece sem vínculo SDL/GLM. Não há game_core ou plataforma.
+
+## ADR-003 — Núcleo portátil e proprietário SDL concreto
+
+Status: implementada; em validação na M0.3, tentativa 1, 2026-12-03.
+Base: `21a9d28419b1004407ebd13919c2d47ae5f93632`.
+
+`game_core` é biblioteca estática C++17 com apenas `startup_message()`:
+retorna uma string_view de armazenamento estático com a mensagem já aceita
+na M0.1. Não se adicionam regras, estado ou interfaces sem demanda.
+Includes públicos/privados e links do núcleo não usam SDL, GLM, SO ou rede.
+
+`main.cpp` compõe o núcleo com `game_platform`, biblioteca estática concreta.
+Seu header expõe bool/string_view e um proprietário RAII não copiável nem
+movível. Chamadas SDL ficam no .cpp; SDL3::SDL3-static é dependência PRIVATE
+da plataforma. O cliente recebe o vínculo estático necessário ao link final,
+sem receber includes SDL como requisito de compilação.
+
+O proprietário é local em main: SDL_SetMainReady precede SDL_Init(0),
+sem subsistema opcional, incluindo vídeo. SDL_MAIN_HANDLED permanece privado
+à implementação. O destrutor chama SDL_Quit no sucesso e na falha, na mesma
+thread principal. Em falha, main imprime diagnóstico SDL em stderr e retorna 1;
+no sucesso imprime a mensagem original e retorna 0. O string_view de erro
+referencia o buffer SDL, consumido antes do destrutor; não é persistido.
+SDL_Quit após erro de inicialização é permitido pelo contrato da release.
+
+`NEURAL_GAME_BUILD_CLIENT=OFF` pula enable_language(C), Dependencies.cmake,
+cliente/plataforma e testes dependentes de SDL/GLM. O núcleo sempre existe.
+CTest pode continuar habilitado sem registrar testes no modo isolado;
+BUILD_TESTING=OFF sozinho não é o modo de isolamento.
+Presets, versões e hashes da M0.2 permanecem inalterados.
+Sem abstração virtual ou interface genérica: há somente a fronteira concreta
+necessária ao ciclo de vida atual. Janela/GPU/loop e G0 permanecem fora do escopo.
