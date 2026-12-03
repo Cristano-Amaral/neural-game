@@ -46,7 +46,7 @@ CTest registra ambos, timeout de 10 s; preset falha se não encontrar testes.
 
 ## ADR-003 — Núcleo portátil e proprietário SDL concreto
 
-Status: implementada; em validação na M0.3, tentativa 1, 2026-12-03.
+Status: aceita; M0.3 Concluída e integrada pelo merge `aacd8c9`.
 Base: `21a9d28419b1004407ebd13919c2d47ae5f93632`.
 
 `game_core` é biblioteca estática C++17 com apenas `startup_message()`:
@@ -75,3 +75,16 @@ BUILD_TESTING=OFF sozinho não é o modo de isolamento.
 Presets, versões e hashes da M0.2 permanecem inalterados.
 Sem abstração virtual ou interface genérica: há somente a fronteira concreta
 necessária ao ciclo de vida atual. Janela/GPU/loop e G0 permanecem fora do escopo.
+
+## ADR-004 — Smoke test com retorno e saída obrigatórios
+
+Status: implementada; em validação na M0.4, tentativa 1, 2026-12-03.
+CTest chama um script CMake com `$<TARGET_FILE:game_client>`, resolvendo o
+executável da configuração selecionada. O script executa o binário real,
+exige retorno exatamente 0 e stdout igual à mensagem aceita na M0.1
+(normalizando CRLF para LF). Processo limitado a 5 s, teste CTest a 10 s.
+Ambos os critérios são verificados explicitamente, sem depender somente de
+regex de saída. Não há framework externo, alteração de produto ou dependência
+nova; testes SDL GPU/GLM e modo sem cliente permanecem preservados.
+Evidência de candidata em diff local não substitui clone limpo da revisão
+versionada para G0; validação final permanece pendente após commit/push.

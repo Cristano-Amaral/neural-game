@@ -21,3 +21,10 @@ endif()
 add_test(NAME sdl_gpu_link_check COMMAND sdl_gpu_link_check)
 add_test(NAME glm_math_test COMMAND glm_math_test)
 set_tests_properties(sdl_gpu_link_check glm_math_test PROPERTIES TIMEOUT 10)
+
+add_test(NAME game_client_smoke
+    COMMAND "${CMAKE_COMMAND}"
+        "-DCLIENT_EXECUTABLE=$<TARGET_FILE:game_client>"
+        -P "${CMAKE_CURRENT_SOURCE_DIR}/game_client_smoke.cmake"
+)
+set_tests_properties(game_client_smoke PROPERTIES TIMEOUT 10)

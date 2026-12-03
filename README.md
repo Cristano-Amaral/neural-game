@@ -7,18 +7,36 @@ rede no primeiro configure. Na M0.3, o cliente compõe um núcleo C++17
 portátil e uma plataforma que inicializa/encerra SDL sem vídeo.
 Requer Windows x64, Visual Studio
 2022 ou Build Tools 2022 com Desktop C++, Windows SDK e CMake >= 3.28.
-Na raiz, em PowerShell:
+Depois de publicar a branch, para um clone novo em PowerShell (destino inexistente):
+
+```powershell
+git clone --single-branch --branch f0/m0.4-build-primeiro-executavel https://github.com/Cristano-Amaral/neural-game.git neural-game-validacao
+Set-Location neural-game-validacao
+git rev-parse HEAD
+git status --short --branch
+```
+
+Na raiz do clone:
 
 ```powershell
 cmake --list-presets=all
 cmake --preset windows-x64
-cmake --build --preset windows-debug
-ctest --preset windows-debug
+cmake --build --preset windows-debug --parallel 4
+ctest --preset windows-debug --no-tests=error -V
+& .\build\windows-x64\client\Debug\game_client.exe
+$LASTEXITCODE
 & .\build\windows-x64\client\Debug\game_client.exe
 $LASTEXITCODE
 ```
 
 Saída esperada: `Neural Game: inicializacao M0.1.` e retorno `0`.
+CTest deve descobrir três testes: SDL GPU, GLM e game_client_smoke.
+O smoke executa o binário real, exige a saída exata e retorno 0, com limite
+de 5 s para o processo e timeout externo de 10 s no CTest.
+Executável: `<raiz-do-clone>\build\windows-x64\client\Debug\game_client.exe`.
+M0.4 está em validação; o G0 exige repetir em clone limpo do commit publicado
+que contém as mudanças, antes do merge. O procedimento completo e a distinção
+da candidata em diff local estão em docs/BUILD_AND_RUN.md.
 Para compilar somente o núcleo, sem obter SDL/GLM:
 
 ```powershell
