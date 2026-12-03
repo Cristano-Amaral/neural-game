@@ -40,7 +40,7 @@ da M0.3. Hardware gráfico e clone limpo/G0 não foram validados na M0.2.
 Tempo automatizado conhecido: configure novo 47,3 s (+ geração 0,7 s);
 CTest 0,21 s; esforço humano e tempo total não instrumentados.
 
-## M0.3 — Em validação
+## M0.3 — Aprovada / Concluída
 
 Tentativa 1, 2026-12-03, nesta sessão do Codex.
 Branch `f0/m0.3-abstracao-minima-plataforma`; base
