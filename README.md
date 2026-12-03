@@ -1,9 +1,10 @@
 # Neural Game — pacote de preparação dos agentes
 
-## Build inicial — F0 / M0.1
+## Build inicial — F0
 
 Console C++17. A M0.2 integra SDL3/GLM em verificações separadas e requer
-rede no primeiro configure; o console mantém somente a biblioteca padrão.
+rede no primeiro configure. Na M0.3, o cliente compõe um núcleo C++17
+portátil e uma plataforma que inicializa/encerra SDL sem vídeo.
 Requer Windows x64, Visual Studio
 2022 ou Build Tools 2022 com Desktop C++, Windows SDK e CMake >= 3.28.
 Na raiz, em PowerShell:
@@ -18,6 +19,13 @@ $LASTEXITCODE
 ```
 
 Saída esperada: `Neural Game: inicializacao M0.1.` e retorno `0`.
+Para compilar somente o núcleo, sem obter SDL/GLM:
+
+```powershell
+cmake --preset windows-x64 -B build/core-only -DNEURAL_GAME_BUILD_CLIENT=OFF
+cmake --build build/core-only --config Debug --target game_core
+```
+
 Veja [ambiente e reprodução](docs/BUILD_AND_RUN.md),
 [evidências](docs/TESTS.md) e [índice de milestones](docs/INDEX_MILESTONES.md).
 

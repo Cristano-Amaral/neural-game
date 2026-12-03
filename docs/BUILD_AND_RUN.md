@@ -92,3 +92,47 @@ ctest --test-dir build/offline -C Debug --output-on-failure --no-tests=error
 Esse override não revalida o archive no FetchContent; a conferência manual
 anterior dos hashes é obrigatória. Não foi usado na validação T01, que baixou
 e verificou os arquivos diretamente em um build novo.
+
+## M0.3 — Núcleo isolado e cliente com plataforma SDL
+
+O modo padrão continua usando `windows-x64` / `windows-debug` (build e teste).
+Agora game_client compõe game_core e game_platform. SDL é inicializada com
+flags 0 e encerrada por RAII na thread principal; nenhum subsistema de vídeo
+é iniciado. A mensagem de sucesso e o retorno 0 permanecem os da M0.1.
+Se SDL_Init falhar, o cliente imprime `Neural Game: falha em SDL_Init(0): ...`
+em stderr e retorna 1; SDL_Quit também é chamado nesse caminho.
+
+### Somente game_core, sem dependências do cliente
+
+```powershell
+cmake --preset windows-x64 -B build/core-only -DNEURAL_GAME_BUILD_CLIENT=OFF
+cmake --build build/core-only --config Debug --target game_core
+```
+
+O diretório pode ser novo e não precisa de cache SDL/GLM ou rede para obtê-las.
+Neste modo, CMake não inclui Dependencies.cmake nem configura plataforma,
+cliente ou testes SDL/GLM. Não cria `_deps`; somente C++ é necessário.
+Artefato: `build/core-only/client/src/core/Debug/game_core.lib`.
+Não use o build preset windows-debug para esse diretório: ele se refere ao
+cliente padrão e aos testes. Não há testes CTest registrados no modo isolado;
+isso é esperado e não substitui a regressão CTest do modo padrão.
+
+### Comandos exatos da validação M0.3
+
+```powershell
+# Os dois diretórios abaixo estavam ausentes antes da validação.
+cmake --preset windows-x64 -B build/m0.3-core-only -DNEURAL_GAME_BUILD_CLIENT=OFF
+cmake --build build/m0.3-core-only --config Debug --target game_core
+cmake --preset windows-x64 -B build/m0.3-windows-x64 -DFETCHCONTENT_QUIET=OFF
+cmake --build build/m0.3-windows-x64 --config Debug --target game_client sdl_gpu_link_check glm_math_test --parallel 4
+& .\build\m0.3-windows-x64\client\Debug\game_client.exe
+$LASTEXITCODE
+ctest --test-dir build/m0.3-windows-x64 -C Debug --output-on-failure --no-tests=error -V
+```
+
+Ambiente Windows X64, CMake 3.31.6-msvc6, MSVC 19.44.35228.0 e SDK 10.0.26100.0
+reconfirmados. Comandos MSBuild/rede usaram permissão ampliada nesta sessão.
+Logs locais ignorados em `build/m0.3-evidence/`. Caminho de falha de SDL_Init(0)
+revisado por inspeção; sem reprodução determinística de falha real neste ambiente.
+Não se ativa outro subsistema ou adiciona-se uma opção de falha ao produto
+para provocar erro artificial. Clone limpo/G0 permanece na M0.4.
