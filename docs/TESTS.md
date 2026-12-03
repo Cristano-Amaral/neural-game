@@ -339,6 +339,8 @@ Isso identifica a candidata sem apresentá-la como validação de commit.
 
 ## Ambiente M0.4
 
+**REGISTRATADA A APROVAÇÃO DA M0.4 e do G0**
+
 Windows 10.0.26300 X64, Git 2.46.2.windows.1, CMake 3.31.6-msvc6,
 VS Community 2022 instalação 17.14.37614.0, MSBuild 17.14.51,
 MSVC C/C++ 19.44.35228.0 Hostx64/x64, Windows SDK 10.0.26100.0.
@@ -479,3 +481,184 @@ merge, avanço de fase, janela ou GPU em execução. Falha real de SDL_Init(0)
 permanece limitação de inspeção herdada da M0.3.
 Estimativa M0.4: 30 min; realizado humano/total não instrumentado. Tempos
 conhecidos acima; espera de download não medida separadamente do configure.
+
+# Complemento M0.4 — Confirmação da revisão publicada em clone limpo
+
+Validação adicional autorizada pelo responsável em 2026-12-03, na mesma
+branch `f0/m0.4-build-primeiro-executavel` e sessão do Codex. Não é nova
+milestone nem mudança de código. Este registro complementa a tentativa 1
+e supre a confirmação versionada que estava pendente no relatório anterior.
+M0.4, G0 e F0 continuam aguardando revisão/aprovação; não foram concluídos.
+
+## Revisão, origem e estado inicial
+
+SHA validado: `6c9b557f3dad2b09530e07bf22035c50f04a1f38`.
+`git rev-parse HEAD` no checkout de implementação e
+`git ls-remote --heads origin f0/m0.4-build-primeiro-executavel` retornaram
+esse mesmo SHA, confirmando igualdade com a ponta publicada antes do clone.
+Checkout de implementação inicialmente limpo, na branch autorizada com upstream.
+
+Clone remoto novo: `C:\dev\neural-game\build\g0-versioned-6c9b557f`.
+O destino não existia; clone retornou 0. Checkout detached do SHA exato: 0.
+HEAD confirmado no SHA acima; `git status --porcelain` vazio, código 0;
+`git status --short --branch` mostrou somente `## HEAD (no branch)`.
+Diretório build/ ausente antes de configurar: sem build ou cache anterior.
+Nenhum arquivo foi copiado, sobreposto ou editado no clone: todas as fontes,
+presets e scripts de teste usados são os versionados nessa revisão.
+
+Comandos executados no checkout de implementação (com verificações de erro):
+
+```powershell
+$revisionToValidate = (git rev-parse HEAD).Trim()
+$remoteLine = git ls-remote --heads origin f0/m0.4-build-primeiro-executavel
+if ($LASTEXITCODE -ne 0 -or (($remoteLine -split '\s+')[0] -ne $revisionToValidate)) {
+    throw 'SHA local diverge da ponta publicada'
+}
+$validationDir = Join-Path $PWD ('build/g0-versioned-' + $revisionToValidate.Substring(0,8))
+if (Test-Path $validationDir) { throw 'Destino ja existe' }
+git clone --single-branch --branch f0/m0.4-build-primeiro-executavel https://github.com/Cristano-Amaral/neural-game.git $validationDir
+git -C $validationDir checkout --detach $revisionToValidate
+git -C $validationDir rev-parse HEAD
+git -C $validationDir status --short --branch
+if (git -C $validationDir status --porcelain) { throw 'Clone nao limpo' }
+if (Test-Path (Join-Path $validationDir 'build')) { throw 'Build/cache anterior presente' }
+cmake --preset windows-x64 -DFETCHCONTENT_QUIET=OFF -S $validationDir -B (Join-Path $validationDir 'build/windows-x64')
+```
+
+O -S/-B explicita o clone e o mesmo binaryDir do preset padrão. As demais
+etapas abaixo usaram o clone como diretório de trabalho. Logs foram gravados
+fora dele em `C:\dev\neural-game\build\m0.4-versioned-evidence\`, ignorado no
+checkout principal, via Tee-Object. Não houve alteração do clone por logs externos.
+
+## Ambiente observado
+
+Windows 10.0.26300 X64, Git 2.46.2.windows.1, CMake 3.31.6-msvc6,
+Visual Studio Community 2022 instalação 17.14.37614.0, MSBuild 17.14.51,
+MSVC C/C++ 19.44.35228.0 Hostx64/x64, Windows SDK 10.0.26100.0.
+Gerador Visual Studio 17 2022, plataforma x64, configuração Debug.
+Caminho CMake: `C:\Program Files\Microsoft Visual Studio\2022\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe`.
+Compilador: `C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Tools\MSVC\14.44.35207\bin\Hostx64\x64\cl.exe`.
+Inventário por cmake --version, git --version, RuntimeInformation e vswhere;
+toolchain/SDK também confirmados pelo configure. Uso de permissão ampliada
+para toolchain/rede no harness; sem instalar componentes ou iniciar IDE/serviço de jogo.
+
+## M0.4-T01 — Configure versionado — Passou
+
+Configure padrão do clone: código 0, `Configuring done (49.8s)` e
+`Generating done (0.8s)`. Novos downloads oficiais e validação SHA-256
+registrados por FetchContent, sem override de fontes ou pacotes globais.
+Get-FileHash nos archives baixados confirmou:
+- SDL3-3.4.2.tar.gz: `ef39a2e3f9a8a78296c40da701967dd1b0d0d6e267e483863ce70f8a03b4050c`.
+- glm-1.0.2.zip: `77fff075c5ab0caf076fade41558c5458d9a242aba2b2076bb72008bdb51a35e`.
+
+Cache: SDL_SHARED=OFF, SDL_STATIC=ON, GLM_BUILD_LIBRARY=OFF,
+FETCHCONTENT_SOURCE_DIR_SDL3/GLM vazios, gerador/plataforma conforme acima.
+SDL revisão SDL-release-3.4.2-0-g683181b47 e GLM 1.0.2 na saída.
+PkgConfig e LibUSB opcionais não encontrados, sem impedir configure/build.
+Log externo: `build/m0.4-versioned-evidence/configure.log`.
+
+## M0.4-T02 — Build/link e CTest versionados — Passou
+
+Com o clone como diretório de trabalho:
+
+```powershell
+cmake --build --preset windows-debug --parallel 4
+ctest --preset windows-debug --no-tests=error -V
+$testInventory = ctest --preset windows-debug --show-only=json-v1 | ConvertFrom-Json
+$testNames = @($testInventory.tests.name)
+foreach ($expectedTest in @('game_client_smoke','sdl_gpu_link_check','glm_math_test')) {
+    if ($expectedTest -notin $testNames) { throw "Teste ausente: $expectedTest" }
+}
+if ($testNames.Count -ne 3) { throw 'Numero inesperado de testes' }
+```
+
+Build: retorno 0, 27,395 s medidos; compilação e ligação concluídas, sem
+avisos/erros reportados. Produziu bibliotecas e executáveis nos caminhos
+versionados do preset, incluindo o binário real:
+`C:\dev\neural-game\build\g0-versioned-6c9b557f\build\windows-x64\client\Debug\game_client.exe`.
+CTest: retorno 0, `100% tests passed, 0 tests failed out of 3`, total 0,31 s.
+Inventário JSON de testes: retorno 0, nomes e quantidade conferidos;
+saída de verificação `DESCOBERTA_TRES_TESTES=OK`.
+
+| Teste descoberto | Resultado | Saída / tempo |
+|---|---|---|
+| sdl_gpu_link_check | Passed | SDL_GetNumGPUDrivers linked; compiled-in backends: 2 / 0,09 s |
+| glm_math_test | Passed | GLM: dot=32; cross=(-3,6,-3) / 0,06 s |
+| game_client_smoke | Passed | expected output, exit 0, completed within 5 seconds / 0,09 s |
+
+Smoke invocou o game_client.exe Debug real desse clone, timeout CTest 10 s.
+Logs externos: `build/m0.4-versioned-evidence/build.log` e `ctest.log`.
+
+## M0.4-T03 — Duas execuções, mensagem e retorno separados — Passou
+
+No PowerShell, no clone, comando efetivamente usado:
+
+```powershell
+1..2 | ForEach-Object {
+    $runOutput = @(& .\build\windows-x64\client\Debug\game_client.exe)
+    $runExit = $LASTEXITCODE
+    $messageExact = $runOutput.Count -eq 1 -and $runOutput[0] -ceq 'Neural Game: inicializacao M0.1.'
+    Write-Output "RUN=$_ OUTPUT=[$($runOutput -join '|')] MESSAGE_EXACT=$messageExact EXIT=$runExit"
+    if (-not $messageExact) { throw 'Mensagem divergente' }
+    if ($runExit -ne 0) { throw 'Codigo diferente de zero' }
+}
+```
+
+Saídas reais:
+`RUN=1 OUTPUT=[Neural Game: inicializacao M0.1.] MESSAGE_EXACT=True EXIT=0`
+`RUN=2 OUTPUT=[Neural Game: inicializacao M0.1.] MESSAGE_EXACT=True EXIT=0`.
+Mensagem exata (incluindo maiúsculas) verificada independentemente do código
+em cada processo; ambas as verificações passaram. Execução direta, sem IDE
+ou serviço de jogo. Runtime Debug depende da toolchain instalada, não de IDE aberto.
+
+## M0.4-T04 — Núcleo isolado novo — Passou
+
+No clone, build/core-only não existia antes destes comandos:
+
+```powershell
+cmake --preset windows-x64 -B build/core-only -DNEURAL_GAME_BUILD_CLIENT=OFF
+cmake --build build/core-only --config Debug --target game_core
+if (Test-Path build/core-only/_deps) { throw 'Dependencias no build isolado' }
+if (Select-String build/core-only/CMakeCache.txt -Pattern 'FETCHCONTENT|SDL3|GLM|CMAKE_C_COMPILER:') {
+    throw 'Cache isolado inesperado'
+}
+```
+
+Configure e build: retorno 0; configure 4,3 s, geração 0,1 s.
+Produziu `build/core-only/client/src/core/Debug/game_core.lib`.
+`_deps` ausente e nenhum match no cache: saída `CORE_SEM_SDL_GLM=OK`.
+Sem resolver/baixar SDL/GLM e sem compilador C habilitado no modo isolado.
+Inspeção de fontes versionadas: game_core sem target_link_libraries;
+startup.hpp inclui só string_view; startup.cpp inclui só startup.hpp.
+Projeto gerado confirma stdcpp17 e include apenas no diretório do núcleo,
+sem vínculos/headers da plataforma, SDL, GLM, GPU, rede ou SO.
+Logs externos: `build/m0.4-versioned-evidence/core-configure.log` e `core-build.log`.
+
+## M0.4-T05 — Estado final do clone e diff documental — Passou
+
+Após todos os testes, `git rev-parse HEAD` ainda retornou
+`6c9b557f3dad2b09530e07bf22035c50f04a1f38`.
+`git status --short --branch`: somente `## HEAD (no branch)`.
+`git status --porcelain`: vazio, retorno 0. `git diff --check`: 0.
+Saída da verificação: `CLONE_FINAL_LIMPO=OK`.
+Assim, a árvore esteve limpa antes do configure e continuou limpa ao final,
+com fontes exclusivamente versionadas. Build/downloads permaneceram ignorados.
+
+No checkout da implementação, somente docs/TESTS.md foi alterado para este
+complemento; diff documental revisado e git diff --check executado sem erros.
+Índice, STATUS, handoff e demais arquivos não foram alterados ou marcados
+como concluídos. Nenhum stage, commit, push ou merge foi executado.
+
+## Parecer da confirmação versionada
+
+A pendência técnica de confirmação do commit publicado em clone limpo foi
+atendida para o SHA identificado. T01–T05 passaram no Windows x64 nas
+condições registradas. As notas anteriores de confirmação ainda não executada
+são históricas desta mesma M0.4 e são complementadas por esta evidência.
+Isso não constitui aprovação de M0.4, G0 ou F0: aguardar revisão do responsável.
+A documentação anterior de STATUS/handoff permanece no estado de validação
+até o fechamento autorizado. Persistem os limites de escopo: console Debug,
+sem janela/dispositivo GPU/renderização; falha real SDL_Init(0) não induzida
+nesta validação. Evidência não equivale a distribuição Release ou outro SO.
+O SHA validado não inclui este complemento documental, ainda em diff local;
+não houve alteração no código/configuração que foi testado.

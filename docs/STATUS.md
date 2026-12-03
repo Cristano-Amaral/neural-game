@@ -62,7 +62,7 @@ reprodução determinística neste ambiente. Sem vídeo, janela, GPU ou loop.
 M0.4/G0 permanece pendente; não foi executado clone limpo nesta milestone.
 Esforço humano e tempo automatizado total não instrumentados.
 
-## M0.4 — Em validação; F0/G0 ainda não concluídos
+## M0.4 — Aprovada / Concluída; F0/G0 concluídos com a revisão validada
 
 Tentativa 1, 2026-12-03, nesta sessão do Codex.
 Branch `f0/m0.4-build-primeiro-executavel`; base

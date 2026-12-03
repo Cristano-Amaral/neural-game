@@ -153,6 +153,8 @@ mesmos URLs/SHA-256. C++17 por alvo; gerador Visual Studio 17 2022, x64, Debug.
 
 ### Candidata efetivamente executada, ainda sem commit M0.4
 
+**TESTE REALIZADO COM COMMIT, PARA VERIFICAR O RESULTADO VÁ EM docs/TESTS.md**
+
 O destino `build/m0.4-candidate` estava ausente. Foi feito clone local novo
 sem cópia de build/cache, inicialmente limpo e em
 `aacd8c9d98d9af1ecef034d117846ade5aa82f09`. Foram sobrepostos somente
