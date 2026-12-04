@@ -277,3 +277,10 @@ cmake --build build/m1.1-core-only --config Debug --target game_core
 A falha controlada deve indicar SDL_Init(SDL_INIT_VIDEO) e retornar 1.
 Use um diretório novo para validar o núcleo. Confira ausência de _deps
 e de entradas SDL3, GLM ou FETCHCONTENT no cache isolado.
+
+## F1 / M1.2 — Verificação de delta
+
+O preset windows-debug inclui frame_delta_test. Após o build, use
+`ctest --preset windows-debug --output-on-failure --no-tests=error` para a
+suíte completa ou acrescente `-R '^frame_delta_test$'` para isolar o teste.
+O roteiro gráfico e o smoke da M1.1 continuam aplicáveis.

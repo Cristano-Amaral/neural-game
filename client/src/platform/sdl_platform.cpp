@@ -1,4 +1,5 @@
 #include "sdl_platform.hpp"
+#include "frame_delta.hpp"
 
 #define SDL_MAIN_HANDLED
 #include <SDL3/SDL_main.h>
@@ -6,6 +7,7 @@
 #include <SDL3/SDL_error.h>
 #include <SDL3/SDL_events.h>
 #include <SDL3/SDL_gpu.h>
+#include <SDL3/SDL_timer.h>
 #include <SDL3/SDL_video.h>
 
 #include <iostream>
@@ -33,6 +35,24 @@ bool closes_window(const SDL_Event& event, SDL_WindowID window_id)
     return event.type == SDL_EVENT_QUIT ||
            (event.type == SDL_EVENT_WINDOW_CLOSE_REQUESTED &&
             event.window.windowID == window_id);
+}
+
+bool process_events(SDL_WindowID window_id)
+{
+    SDL_Event event;
+    if (SDL_WaitEventTimeout(&event, 16)) {
+        do {
+            if (closes_window(event, window_id)) {
+                return false;
+            }
+        } while (SDL_PollEvent(&event));
+    }
+    return true;
+}
+
+void update_frame(double /*delta_seconds*/)
+{
+    // Gameplay state will be introduced in later milestones.
 }
 
 }
@@ -82,15 +102,9 @@ int SdlPlatform::present_solid_window() const
     std::cout << "Neural Game: SDL GPU driver: "
               << SDL_GetGPUDeviceDriver(device.get()) << std::endl;
 
-    for (;;) {
-        SDL_Event event;
-        if (SDL_WaitEventTimeout(&event, 16)) {
-            do {
-                if (closes_window(event, window_id)) {
-                    return 0;
-                }
-            } while (SDL_PollEvent(&event));
-        }
+    core::FrameDelta delta;
+    while (process_events(window_id)) {
+        update_frame(delta.sample(std::chrono::steady_clock::now()));
 
         SDL_GPUCommandBuffer* commands = SDL_AcquireGPUCommandBuffer(device.get());
         if (!commands) {
@@ -106,6 +120,7 @@ int SdlPlatform::present_solid_window() const
             if (!SDL_CancelGPUCommandBuffer(commands)) {
                 return report_error("SDL_CancelGPUCommandBuffer");
             }
+            SDL_Delay(8);
             continue;
         }
 
@@ -126,6 +141,7 @@ int SdlPlatform::present_solid_window() const
             return report_error("SDL_SubmitGPUCommandBuffer");
         }
     }
+    return 0;
 }
 
 }

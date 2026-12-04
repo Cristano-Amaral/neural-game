@@ -15,7 +15,7 @@
       "name": "windows-debug",
       "configurePreset": "windows-x64",
       "configuration": "Debug",
-      "targets": ["game_client", "sdl_gpu_link_check", "glm_math_test"]
+      "targets": ["game_client", "sdl_gpu_link_check", "glm_math_test", "frame_delta_test"]
     }
   ],
   "testPresets": [
