@@ -1,6 +1,6 @@
 # Neural Game — pacote de preparação dos agentes
 
-## Executar o cliente — F1 / M1.1
+## Executar o cliente — F1 / M1.3
 
 Na raiz do repositório, em PowerShell no Windows x64:
 
@@ -12,9 +12,11 @@ ctest --preset windows-debug --output-on-failure --no-tests=error
 & .\build\windows-x64\client\Debug\game_client.exe --smoke
 ```
 
-A execução padrão abre `Neural Game - M1.1`, apresenta fundo azul-petróleo
+A execução padrão abre `Neural Game - M1.3`, apresenta chão, cubo e cilindro sobre fundo azul-petróleo
 e informa o driver SDL GPU no terminal. Feche pelo controle da janela.
 `--smoke` conserva a mensagem da F0 e retorna 0 sem vídeo.
+
+O build gráfico usa o DXC do Windows SDK. Consulte [build e execução](docs/BUILD_AND_RUN.md#f1--m13--cena-estática).
 
 ## Registro histórico do build — F0
 

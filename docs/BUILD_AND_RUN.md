@@ -12,7 +12,7 @@ ctest --preset windows-debug --no-tests=error -V
 $LASTEXITCODE
 ```
 
-A execução padrão abre a janela `Neural Game - M1.1` e aguarda o
+A execução padrão abre a janela `Neural Game - M1.3` e aguarda o
 fechamento pelo controle do sistema. O retorno esperado após fechar é 0.
 
 Para uma verificação que termina sozinha, execute o smoke sem vídeo:
@@ -284,3 +284,32 @@ O preset windows-debug inclui frame_delta_test. Após o build, use
 `ctest --preset windows-debug --output-on-failure --no-tests=error` para a
 suíte completa ou acrescente `-R '^frame_delta_test$'` para isolar o teste.
 O roteiro gráfico e o smoke da M1.1 continuam aplicáveis.
+
+## F1 / M1.3 — Cena estática
+
+Para compilar o cliente gráfico, instale o DXC do Windows SDK. A validação
+usou SDK 10.0.26100.0 x64 e dxcompiler 1.8.2502.11, fornecidos pelo instalador
+do Visual Studio. O CMake procura dxc no PATH e no SDK selecionado. Se
+necessário, use -DNEURAL_GAME_DXC=C:/caminho/dxc.exe no configure.
+
+O build compila client/src/platform/shaders/scene.hlsl duas vezes com
+-T vs_6_0 -E vertex_main e -T ps_6_0 -E fragment_main. As opções -Fh e -Vn
+geram os arrays scene_vs e scene_ps em headers sob o diretório de build.
+O executável incorpora o DXIL na ligação. O diretório corrente e arquivos
+de shaders externos não são necessários durante a execução. O smoke
+executa sem vídeo e o modo core-only pula a procura pelo DXC.
+
+```powershell
+cmake --preset windows-x64 -B build/m1.3-new
+cmake --build build/m1.3-new --config Debug --parallel 4
+ctest --test-dir build/m1.3-new -C Debug --output-on-failure --no-tests=error
+& .\build\m1.3-new\client\Debug\game_client.exe --smoke
+& .\build\m1.3-new\client\Debug\game_client.exe
+$LASTEXITCODE
+```
+
+Na janela, observe chão verde, cubo laranja e cilindro azul-violeta sobre
+fundo azul-petróleo. Na região central, o cubo cobre a parte inferior
+esquerda do cilindro, desenhado por último. Feche pelo X, reabra, minimize,
+restaure e maximize. Confira a mesma sobreposição e saída 0 nas duas rodadas.
+O caminho gráfico requer um driver capaz de executar DXIL, como Direct3D 12.

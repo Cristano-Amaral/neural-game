@@ -102,3 +102,8 @@ com retorno 0. Em 2026-12-04, o responsável aprovou o T03 após confirmar o fun
 Branch f1/m1.2-game-loop-delta-time, base 36187bacc4cb0ec625d8e6a59c57a84757ef82f6.
 O responsável aceitou tecnicamente a M1.2 com base nas [evidências T01–T07](TESTS.md#f1--m12--tentativa-1) no Windows x64.
 F1 em andamento. Evidências e reprodução em TESTS.md.
+
+## F1 / M1.3 — Concluída
+
+Base c38edd6537b6092cb51765bf9b87677c46b31145, merge da M1.2 na main.
+O responsável concedeu o aceite técnico com base nas [evidências T01–T07](TESTS.md#f1--m13--tentativa-1) no Windows x64/Debug com Direct3D 12. A F1 segue em andamento.

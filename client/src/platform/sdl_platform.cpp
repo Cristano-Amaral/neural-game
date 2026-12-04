@@ -1,5 +1,6 @@
 #include "sdl_platform.hpp"
 #include "frame_delta.hpp"
+#include "scene_gpu.hpp"
 
 #define SDL_MAIN_HANDLED
 #include <SDL3/SDL_main.h>
@@ -12,6 +13,7 @@
 
 #include <iostream>
 #include <memory>
+#include <algorithm>
 
 namespace neural_game::platform {
 
@@ -82,13 +84,13 @@ std::string_view SdlPlatform::error_message() const noexcept
 int SdlPlatform::present_solid_window() const
 {
     const std::unique_ptr<SDL_Window, decltype(&SDL_DestroyWindow)> window(
-        SDL_CreateWindow("Neural Game - M1.1", 960, 540, 0), SDL_DestroyWindow);
+        SDL_CreateWindow("Neural Game - M1.3", 960, 540, SDL_WINDOW_RESIZABLE), SDL_DestroyWindow);
     if (!window) {
         return report_error("SDL_CreateWindow");
     }
 
     const std::unique_ptr<SDL_GPUDevice, decltype(&SDL_DestroyGPUDevice)> device(
-        SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_DXIL | SDL_GPU_SHADERFORMAT_SPIRV,
+        SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_DXIL,
                             false, nullptr),
         SDL_DestroyGPUDevice);
     if (!device) {
@@ -102,6 +104,13 @@ int SdlPlatform::present_solid_window() const
     std::cout << "Neural Game: SDL GPU driver: "
               << SDL_GetGPUDeviceDriver(device.get()) << std::endl;
 
+    SceneGpu scene(device.get());
+    const auto scene_error = scene.initialize(SDL_GetGPUSwapchainTextureFormat(device.get(), window.get()));
+    if (!scene_error.empty()) {
+        std::cerr << "Neural Game: falha em " << scene_error << '\n';
+        return 1;
+    }
+
     core::FrameDelta delta;
     while (process_events(window_id)) {
         update_frame(delta.sample(std::chrono::steady_clock::now()));
@@ -111,7 +120,8 @@ int SdlPlatform::present_solid_window() const
             return report_error("SDL_AcquireGPUCommandBuffer");
         }
         SDL_GPUTexture* texture = nullptr;
-        if (!SDL_AcquireGPUSwapchainTexture(commands, window.get(), &texture, nullptr, nullptr)) {
+        Uint32 width = 0, height = 0;
+        if (!SDL_AcquireGPUSwapchainTexture(commands, window.get(), &texture, &width, &height)) {
             const int result = report_error("SDL_AcquireGPUSwapchainTexture");
             SDL_CancelGPUCommandBuffer(commands);
             return result;
@@ -129,13 +139,32 @@ int SdlPlatform::present_solid_window() const
         target.clear_color = {0.04f, 0.25f, 0.38f, 1.0f};
         target.load_op = SDL_GPU_LOADOP_CLEAR;
         target.store_op = SDL_GPU_STOREOP_STORE;
-        SDL_GPURenderPass* pass = SDL_BeginGPURenderPass(commands, &target, 1, nullptr);
+        if (!scene.resize_depth(width, height)) {
+            const int result = report_error("SDL_CreateGPUTexture(depth)");
+            SDL_SubmitGPUCommandBuffer(commands);
+            return result;
+        }
+        SDL_GPUDepthStencilTargetInfo depth{};
+        depth.texture = scene.depth();
+        depth.clear_depth = 1.0f;
+        depth.load_op = SDL_GPU_LOADOP_CLEAR;
+        depth.store_op = SDL_GPU_STOREOP_DONT_CARE;
+        depth.stencil_load_op = SDL_GPU_LOADOP_DONT_CARE;
+        depth.stencil_store_op = SDL_GPU_STOREOP_DONT_CARE;
+        SDL_GPURenderPass* pass = SDL_BeginGPURenderPass(commands, &target, 1, &depth);
         if (!pass) {
             const int result = report_error("SDL_BeginGPURenderPass");
             // Once a swapchain texture is acquired, the buffer cannot be canceled.
             SDL_SubmitGPUCommandBuffer(commands);
             return result;
         }
+        constexpr float aspect = 16.0f / 9.0f;
+        const float w = static_cast<float>(width), h = static_cast<float>(height);
+        const float view_w = std::min(w, h * aspect), view_h = view_w / aspect;
+        const SDL_GPUViewport viewport{(w - view_w) / 2, (h - view_h) / 2,
+                                       view_w, view_h, 0.0f, 1.0f};
+        SDL_SetGPUViewport(pass, &viewport);
+        scene.draw(pass);
         SDL_EndGPURenderPass(pass);
         if (!SDL_SubmitGPUCommandBuffer(commands)) {
             return report_error("SDL_SubmitGPUCommandBuffer");
