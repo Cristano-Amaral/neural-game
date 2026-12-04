@@ -37,6 +37,7 @@ std::string SceneGpu::initialize(SDL_GPUTextureFormat color_format)
     shader.entrypoint = "vertex_main";
     shader.code = scene_vs;
     shader.code_size = sizeof(scene_vs);
+    shader.num_uniform_buffers = 1;
     const std::unique_ptr<SDL_GPUShader, decltype(release_shader)> vs(
         SDL_CreateGPUShader(device_, &shader), release_shader);
     if (!vs) return failure("SDL_CreateGPUShader(vertex)");
@@ -45,6 +46,7 @@ std::string SceneGpu::initialize(SDL_GPUTextureFormat color_format)
     shader.entrypoint = "fragment_main";
     shader.code = scene_ps;
     shader.code_size = sizeof(scene_ps);
+    shader.num_uniform_buffers = 0;
     const std::unique_ptr<SDL_GPUShader, decltype(release_shader)> ps(
         SDL_CreateGPUShader(device_, &shader), release_shader);
     if (!ps) return failure("SDL_CreateGPUShader(fragment)");

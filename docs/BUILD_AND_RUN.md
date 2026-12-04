@@ -12,7 +12,7 @@ ctest --preset windows-debug --no-tests=error -V
 $LASTEXITCODE
 ```
 
-A execução padrão abre a janela `Neural Game - M1.3` e aguarda o
+A execução padrão abre a janela `Neural Game - M1.4` e aguarda o
 fechamento pelo controle do sistema. O retorno esperado após fechar é 0.
 
 Para uma verificação que termina sozinha, execute o smoke sem vídeo:
@@ -313,3 +313,23 @@ fundo azul-petróleo. Na região central, o cubo cobre a parte inferior
 esquerda do cilindro, desenhado por último. Feche pelo X, reabra, minimize,
 restaure e maximize. Confira a mesma sobreposição e saída 0 nas duas rodadas.
 O caminho gráfico requer um driver capaz de executar DXIL, como Direct3D 12.
+
+## F1 / M1.4 — Perspectiva e redimensionamento
+
+A geração DXIL segue o procedimento da M1.3. A câmera usa GLM já fixado
+e o CTest inclui scene_camera_test, que executa sem GPU.
+
+```powershell
+cmake --preset windows-x64 -B build/m1.4-new
+cmake --build build/m1.4-new --config Debug --parallel 4
+ctest --test-dir build/m1.4-new -C Debug --output-on-failure --no-tests=error
+& .\build\m1.4-new\client\Debug\game_client.exe --smoke
+$client = (Resolve-Path build/m1.4-new/client/Debug/game_client.exe).Path
+Push-Location C:/
+try { & $client; $LASTEXITCODE } finally { Pop-Location }
+```
+
+Confira as três formas e a oclusão do cilindro pelo cubo, com ordem
+chão, cubo, cilindro. Repita a abertura, maximize ou redimensione,
+minimize, restaure e feche pelo X. O terminal informa driver e drawable
+em pixels. A cena deve manter as proporções e retornar 0 nas duas rodadas.
