@@ -1,6 +1,22 @@
 # Neural Game — pacote de preparação dos agentes
 
-## Build inicial — F0
+## Executar o cliente — F1 / M1.1
+
+Na raiz do repositório, em PowerShell no Windows x64:
+
+```powershell
+cmake --preset windows-x64
+cmake --build --preset windows-debug --parallel 4
+ctest --preset windows-debug --output-on-failure --no-tests=error
+& .\build\windows-x64\client\Debug\game_client.exe
+& .\build\windows-x64\client\Debug\game_client.exe --smoke
+```
+
+A execução padrão abre `Neural Game - M1.1`, apresenta fundo azul-petróleo
+e informa o driver SDL GPU no terminal. Feche pelo controle da janela.
+`--smoke` conserva a mensagem da F0 e retorna 0 sem vídeo.
+
+## Registro histórico do build — F0
 
 Console C++17. A M0.2 integra SDL3/GLM em verificações separadas e requer
 rede no primeiro configure. Na M0.3, o cliente compõe um núcleo C++17

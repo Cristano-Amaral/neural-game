@@ -662,3 +662,46 @@ sem janela/dispositivo GPU/renderização; falha real SDL_Init(0) não induzida
 nesta validação. Evidência não equivale a distribuição Release ou outro SO.
 O SHA validado não inclui este complemento documental, ainda em diff local;
 não houve alteração no código/configuração que foi testado.
+
+## F1 / M1.1 — Tentativa 1
+
+Branch f1/m1.1-janela-inicializacao-grafica e base
+cfea7e697f5e06002c2b738816343221a4025dbb, igual à main e origin/main
+locais. O merge da F0 inclui 463a225, que registra aprovação do G0.
+M0.1–M0.4 constam como Concluídas. Não havia plano F1 separado no
+checkout. O overview e a especificação M1.1 orientaram o escopo.
+
+Ambiente: Windows x64 versão 10.0.26300, Visual Studio 17 2022,
+MSVC 19.44.35228.0, MSBuild 17.14.51, Windows SDK 10.0.26100.0,
+Debug. SDL 3.4.2 estática e GLM 1.0.2 permanecem fixadas.
+
+- M1.1-T01 — Passou. `cmake --preset windows-x64 --fresh` e
+  `cmake --build --preset windows-debug --parallel 4`: retorno 0.
+  Configure 62,8 s e geração 1,5 s. Executável produzido em
+  `build/windows-x64/client/Debug/game_client.exe`.
+- M1.1-T02 — Passou. `ctest --preset windows-debug --output-on-failure --no-tests=error`
+  retornou 0, 3/3 em 1,20 s. SDL GPU link, GLM e smoke passaram.
+  `& .\build\windows-x64\client\Debug\game_client.exe --smoke`
+  imprimiu a única linha `Neural Game: inicializacao M0.1.` e retornou 0.
+- M1.1-T03 — Aprovado. `& .\build\windows-x64\client\Debug\game_client.exe`
+  abriu duas vezes com título `Neural Game - M1.1` e registrou
+  `Neural Game: SDL GPU driver: direct3d12` nas duas execuções.
+  A janela respondeu a Alt+F4 e ambas as execuções retornaram 0.
+  A captura automatizada expirou em duas tentativas. Em 2026-12-04, o
+  responsável confirmou manualmente o fundo azul-petróleo antes e depois de
+  minimizar e restaurar. Após fechar pelo X, confirmou ExitCode 0 no
+  PowerShell com Start-Process -Wait -PassThru.
+- M1.1-T04 — Passou. `cmd.exe /d /c 'set SDL_VIDEO_DRIVER=m11_invalid&& build\windows-x64\client\Debug\game_client.exe'`
+  emitiu em stderr `Neural Game: falha em SDL_Init(SDL_INIT_VIDEO): m11_invalid not available`
+  e encerrou com 1. As demais falhas parciais foram inspecionadas:
+  recursos adquiridos têm cleanup em ordem inversa. Na falha de
+  aquisição da swapchain, o erro é emitido antes do cancelamento.
+  Com textura adquirida, o buffer é submetido em vez de cancelado.
+- M1.1-T05 — Passou. `cmake --preset windows-x64 -B build/m1.1-core-only -DNEURAL_GAME_BUILD_CLIENT=OFF`
+  e `cmake --build build/m1.1-core-only --config Debug --target game_core`
+  retornaram 0. Sem _deps nem entradas SDL3, GLM ou FETCHCONTENT no cache.
+  Includes e vínculos do núcleo preservados.
+- M1.1-T06 — Diff e arquivos novos revisados. `git diff --check` passou.
+  Logs, downloads e artefatos permanecem sob build/, ignorado pelo Git.
+
+M1.1 tecnicamente concluída. Integração à main pendente. Nenhuma etapa da M1.2 iniciada.

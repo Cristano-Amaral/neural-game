@@ -88,3 +88,14 @@ regex de saída. Não há framework externo, alteração de produto ou dependên
 nova; testes SDL GPU/GLM e modo sem cliente permanecem preservados.
 Evidência de candidata em diff local não substitui clone limpo da revisão
 versionada para G0; validação final permanece pendente após commit/push.
+
+## ADR-005 — Apresentação mínima na M1.1
+
+A plataforma concentra vídeo, janela, dispositivo, vínculo e apresentação.
+SDL escolhe entre os formatos DXIL e SPIR-V aceitos pelo cliente. O passe
+limpa e armazena a textura da swapchain, sem pipeline de desenho. A espera
+por eventos limita a frequência de tentativas quando a textura está
+temporariamente indisponível. Nesse caso o command buffer é cancelado
+antes de tentar novamente. Após adquirir uma textura, o buffer é submetido.
+A limpeza libera o vínculo, destrói dispositivo e janela, e encerra SDL.
+O modo --smoke preserva inicialização SDL sem vídeo e o contrato da F0.
