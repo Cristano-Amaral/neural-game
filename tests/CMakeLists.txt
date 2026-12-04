@@ -4,7 +4,12 @@ target_link_libraries(sdl_gpu_link_check PRIVATE SDL3::SDL3-static)
 add_executable(glm_math_test glm_math_test.cpp)
 target_link_libraries(glm_math_test PRIVATE glm::glm)
 
-foreach(target IN ITEMS sdl_gpu_link_check glm_math_test)
+add_executable(frame_delta_test frame_delta_test.cpp)
+target_link_libraries(frame_delta_test PRIVATE game_core)
+add_test(NAME frame_delta_test COMMAND frame_delta_test)
+set_tests_properties(frame_delta_test PROPERTIES TIMEOUT 10)
+
+foreach(target IN ITEMS sdl_gpu_link_check glm_math_test frame_delta_test)
     set_target_properties(${target} PROPERTIES
         CXX_STANDARD 17
         CXX_STANDARD_REQUIRED YES

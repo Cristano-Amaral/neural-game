@@ -95,4 +95,10 @@ Tentativa 1 na branch f1/m1.1-janela-inicializacao-grafica, base
 cfea7e697f5e06002c2b738816343221a4025dbb. F0 integrada e G0 aprovado
 no histórico. Build, CTest, smoke, falha controlada e núcleo isolado
 passaram. A janela abriu duas vezes com Direct3D 12 e fechou via Alt+F4
-com retorno 0. Em 2026-12-04, o responsável aprovou o T03 após confirmar o fundo azul-petróleo antes e depois de minimizar e restaurar, e saída 0 ao fechar pelo X. Evidências em TESTS.md. Integração à main pendente.
+com retorno 0. Em 2026-12-04, o responsável aprovou o T03 após confirmar o fundo azul-petróleo antes e depois de minimizar e restaurar, e saída 0 ao fechar pelo X. Evidências em TESTS.md. Integração à main confirmada em 36187ba.
+
+## F1 / M1.2 — Concluída
+
+Branch f1/m1.2-game-loop-delta-time, base 36187bacc4cb0ec625d8e6a59c57a84757ef82f6.
+O responsável aceitou tecnicamente a M1.2 com base nas [evidências T01–T07](TESTS.md#f1--m12--tentativa-1) no Windows x64.
+F1 em andamento. Evidências e reprodução em TESTS.md.

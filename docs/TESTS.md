@@ -704,4 +704,26 @@ Debug. SDL 3.4.2 estática e GLM 1.0.2 permanecem fixadas.
 - M1.1-T06 — Diff e arquivos novos revisados. `git diff --check` passou.
   Logs, downloads e artefatos permanecem sob build/, ignorado pelo Git.
 
-M1.1 tecnicamente concluída. Integração à main pendente. Nenhuma etapa da M1.2 iniciada.
+M1.1 tecnicamente concluída. Integração à main confirmada em 36187ba. Nenhuma etapa da M1.2 iniciada.
+
+## F1 / M1.2 — Tentativa 1
+
+Aceite técnico posterior — M1.2 aprovada e registrada como Concluída no índice. Evidências T01–T07 acima.
+
+Branch f1/m1.2-game-loop-delta-time, base
+36187bacc4cb0ec625d8e6a59c57a84757ef82f6. Ancestralidade confirmada com
+git merge-base --is-ancestor (0). Windows 10.0.26300 x64, VS 2022,
+MSVC 19.44.35228.0, MSBuild 17.14.51, SDK 10.0.26100.0, Debug.
+SDL 3.4.2 estática e GLM 1.0.2. Apenas a especificação já estava local.
+
+| Teste | Comando e evidência |
+|---|---|
+| T01 | cmake --preset windows-x64 e cmake --build --preset windows-debug --parallel 4 retornaram 0. Configure 4,8 s e geração 1,7 s. |
+| T02 | frame_delta_test passou via CTest. Amostras controladas cobrem primeiro delta, igualdade, 16 ms em segundos, limite exato, pausa de 2 s, recuperação, amostra invertida e recuperação seguinte. Sem consulta ao relógio ou espera no teste. |
+| T03 | ctest --preset windows-debug --output-on-failure --no-tests=error retornou 0, 4/4 em 0,45 s. Smoke direto com --smoke imprimiu exatamente Neural Game: inicializacao M0.1. e retornou 0. |
+| T04 | Duas execuções diretas no PowerShell de build/windows-x64/client/Debug/game_client.exe. Fundo azul-petróleo observado por captura da janela. Na segunda execução, minimizei pelo controle do sistema, restaurei e conferi o fundo. Fechei ambas pelo X. direct3d12 em ambas. RUN=1 EXIT=0 e RUN=2 EXIT=0. |
+| T05 | cmd.exe /d /c 'set SDL_VIDEO_DRIVER=m12_invalid&& build\windows-x64\client\Debug\game_client.exe' emitiu Neural Game: falha em SDL_Init(SDL_INIT_VIDEO): m12_invalid not available e retornou 1. Por inspeção, a saída impede atualização/apresentação e textura ausente cancela o buffer e aguarda 8 ms antes de retomar os eventos. |
+| T06 | cmake --preset windows-x64 -B build/m1.2-core-only -DNEURAL_GAME_BUILD_CLIENT=OFF e cmake --build build/m1.2-core-only --config Debug --target game_core retornaram 0. Sem _deps nem entradas SDL3, GLM ou FETCHCONTENT. O header novo usa somente a biblioteca padrão. |
+| T07 | git diff --check, git status --short --untracked-files=all e git check-ignore confirmaram o escopo do diff e artefatos ignorados. |
+
+Parecer técnico: pronta para revisão de aceitação. M1.2 em atualização.

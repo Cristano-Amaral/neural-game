@@ -99,3 +99,12 @@ temporariamente indisponível. Nesse caso o command buffer é cancelado
 antes de tentar novamente. Após adquirir uma textura, o buffer é submetido.
 A limpeza libera o vínculo, destrói dispositivo e janela, e encerra SDL.
 O modo --smoke preserva inicialização SDL sem vídeo e o contrato da F0.
+
+## M1.2 — Tempo do frame
+
+O núcleo recebe amostras de steady_clock e devolve segundos entre amostras,
+limitados a [0, 0,100]. A primeira amostra retorna zero. A referência recebe
+cada instante real, inclusive após saturação. A plataforma consulta o relógio
+após processar eventos e verificar o encerramento. A atualização ainda é vazia.
+A indisponibilidade da textura cancela o buffer e faz uma pausa de 8 ms antes
+de voltar ao processamento de eventos.
