@@ -11,6 +11,8 @@
 
 | F1 | M1.2 | Concluída | [Game Loop e Delta Time](milestones/F1/M1.2_Especificacao.md) | game_platform, game_core, client/src/core/frame_delta.hpp, client/src/platform/, tests/frame_delta_test.cpp, tests/CMakeLists.txt, CMakePresets.json e docs | Eventos antes da atualização, delta monotônico limitado em segundos, apresentação preservada e teste determinístico. Aceite técnico com [evidências T01–T07](TESTS.md#f1--m12--tentativa-1). |
 
+| F1 | M1.3 | Concluída | [Plano e primitivas tridimensionais](milestones/F1/M1.3_Especificacao.md) | game_platform, client/src/platform/scene_*, shaders/scene.hlsl, presets, scene_mesh_test e documentação | Cena estática com plano, cubo, cilindro, DXIL embutido e oclusão por profundidade. Aceite técnico com [evidências T01–T07](TESTS.md#f1--m13--tentativa-1). |
+
 | Status | Significado |
 |---|---|
 | Em atualização | Execução, revisão ou correção em andamento. |

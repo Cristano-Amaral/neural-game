@@ -9,7 +9,12 @@ target_link_libraries(frame_delta_test PRIVATE game_core)
 add_test(NAME frame_delta_test COMMAND frame_delta_test)
 set_tests_properties(frame_delta_test PROPERTIES TIMEOUT 10)
 
-foreach(target IN ITEMS sdl_gpu_link_check glm_math_test frame_delta_test)
+add_executable(scene_mesh_test scene_mesh_test.cpp)
+target_include_directories(scene_mesh_test PRIVATE "${PROJECT_SOURCE_DIR}/client/src/platform")
+add_test(NAME scene_mesh_test COMMAND scene_mesh_test)
+set_tests_properties(scene_mesh_test PROPERTIES TIMEOUT 10)
+
+foreach(target IN ITEMS sdl_gpu_link_check glm_math_test frame_delta_test scene_mesh_test)
     set_target_properties(${target} PROPERTIES
         CXX_STANDARD 17
         CXX_STANDARD_REQUIRED YES

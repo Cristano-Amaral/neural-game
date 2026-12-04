@@ -108,3 +108,16 @@ cada instante real, inclusive após saturação. A plataforma consulta o relógi
 após processar eventos e verificar o encerramento. A atualização ainda é vazia.
 A indisponibilidade da textura cancela o buffer e faz uma pausa de 8 ms antes
 de voltar ao processamento de eventos.
+
+## M1.3 — Desenho estático e profundidade
+
+Y é vertical e o chão ocupa X/Z. O vertex shader aplica um enquadramento
+ortográfico oblíquo fixo com w=1 e profundidade de 0 a 1. O viewport mantém
+16:9 dentro do drawable. A ordem é chão, cubo próximo, cilindro distante.
+D32_FLOAT é limpo em 1 a cada passe, com teste LESS e escrita habilitada.
+Culling está desativado. As malhas usam triângulos sem índices e dois
+atributos float3, posição e cor, alinhados com TEXCOORD0 e TEXCOORD1.
+Shaders e buffer de vértices são preparados antes do loop. A textura de
+profundidade é substituída quando as dimensões do drawable mudam.
+A plataforma libera textura, buffer e pipeline antes do vínculo e dispositivo.
+DXIL é gerado pelo DXC do Windows SDK e embutido no executável.

@@ -727,3 +727,54 @@ SDL 3.4.2 estática e GLM 1.0.2. Apenas a especificação já estava local.
 | T07 | git diff --check, git status --short --untracked-files=all e git check-ignore confirmaram o escopo do diff e artefatos ignorados. |
 
 Parecer técnico: pronta para revisão de aceitação. M1.2 em atualização.
+
+## F1 / M1.3 — Tentativa 1
+
+Branch f1/m1.3-plano-primitivas-tridimensionais, base
+c38edd6537b6092cb51765bf9b87677c46b31145, igual a main e origin/main locais.
+O merge do PR #7 integra a M1.2, registrada como Concluída. Windows
+10.0.26300 x64, Visual Studio 2022, MSVC 19.44.35228.0, SDK 10.0.26100.0,
+MSBuild 17.14.51, SDL 3.4.2 e GLM 1.0.2. DXC x64 do SDK, versão 1.8.2502.11.
+
+- T01 passou. Configure em diretório novo com cmake --preset windows-x64
+  -B build/m1.3-new, retorno 0, configure 48,4 s e geração 0,8 s.
+  cmake --build build/m1.3-new --config Debug --parallel 4 gerou os dois
+  headers DXIL com DXC. O primeiro build falhou pela captura da lambda
+  do cilindro no MSVC. Após corrigir a captura, build e link retornaram 0.
+  As execuções em C:/ usaram o exe por caminho absoluto, sem dependência
+  do diretório corrente ou de arquivos de shader adjacentes.
+- T02 passou. scene_mesh_test verificou 6/36/288 vértices, 2/12/96 triângulos
+  não degenerados e layout de seis floats. Inspeção confirmou offsets,
+  semânticas DXIL e culling desativado. Não há índices.
+- T03 passou. ctest --test-dir build/m1.3-new -C Debug --output-on-failure
+  --no-tests=error retornou 0, 5/5 em 0,79 s, incluindo delta, geometria,
+  SDL GPU, GLM e smoke. game_client.exe --smoke direto devolveu exatamente
+  Neural Game: inicializacao M0.1. e retornou 0.
+- T04 passou. Captura da janela mostrou fundo azul-petróleo, chão verde,
+  cubo laranja e cilindro azul-violeta. O cubo encobre a parte inferior
+  esquerda do cilindro no centro da cena. A ordem confirmada no código
+  é chão, cubo e cilindro. Ambas as execuções imprimiram direct3d12.
+- T05 passou. Duas aberturas de game_client.exe por caminho absoluto no
+  PowerShell em C:/. Fechadas pelo X com RUN=1 EXIT=0 e RUN=2 EXIT=0.
+  Na segunda abertura, minimizei, restaurei e maximizei. As capturas
+  confirmaram reapresentação e a mesma oclusão após restaurar e maximizar.
+- T06 passou. cmd.exe /d /c 'set SDL_VIDEO_DRIVER=m13_invalid&& build\m1.3-new\client\Debug\game_client.exe'
+  emitiu falha em SDL_Init(SDL_INIT_VIDEO): m13_invalid not available e
+  retornou 1. Por inspeção, a limpeza cobre inicialização parcial, recursos
+  carregados e textura temporariamente ausente. Falhas gráficas parciais
+  não foram induzidas. Quando há textura adquirida, o buffer é submetido
+  antes de retornar da falha para respeitar o contrato da swapchain.
+- T07 passou. cmake --preset windows-x64 -B build/m1.3-core-only
+  -DNEURAL_GAME_BUILD_CLIENT=OFF e cmake --build build/m1.3-core-only
+  --config Debug --target game_core retornaram 0. Sem _deps ou entradas
+  SDL3, GLM, FETCHCONTENT ou NEURAL_GAME_DXC no cache. Diff e arquivos
+  novos revisados, git diff --check limpo e artefatos ignorados.
+
+Pronta para revisão de aceitação. A F1 segue em andamento.
+
+### Aceite técnico posterior da M1.3
+
+O responsável aceitou tecnicamente a M1.3 com base nos resultados T01–T07
+acima, na branch f1/m1.3-plano-primitivas-tridimensionais, sobre a base
+c38edd6537b6092cb51765bf9b87677c46b31145. M1.3 Concluída. A F1 segue
+em andamento.
