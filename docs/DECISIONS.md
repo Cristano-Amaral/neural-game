@@ -121,3 +121,21 @@ Shaders e buffer de vértices são preparados antes do loop. A textura de
 profundidade é substituída quando as dimensões do drawable mudam.
 A plataforma libera textura, buffer e pipeline antes do vínculo e dispositivo.
 DXIL é gerado pelo DXC do Windows SDK e embutido no executável.
+
+## M1.4 — Câmera em perspectiva
+
+Câmera e matemática GLM ficam no cliente. Y é vertical, chão em X/Z e
+visão de mão direita, com frente em -Z no espaço de visão. Posição
+(-5, 5, -8), alvo (0, 0,55, 0), vertical (0, 1, 0), FOV vertical de 42°
+convertido para radianos, near 0,1 e far 50, em unidades da cena.
+GLM lookAtRH e perspectiveRH_ZO compõem P * V para vetores-coluna.
+As malhas estão em coordenadas de mundo, com modelo identidade.
+NDC Z vai de 0 a 1. D32_FLOAT, limpeza em 1 e LESS permanecem da M1.3.
+
+O vertex shader DXIL declara um cbuffer em b0, space1, conforme o
+contrato de uniformes de vértice da SDL GPU. O slot 0 recebe os 64 bytes
+de glm::value_ptr(mat4), em colunas, como column_major float4x4.
+mul(view_projection, float4(position, 1)) usa vetores-coluna, sem
+transposição. O fragment shader declara zero buffers de uniformes.
+A projeção é recalculada pelos pixels da textura quando o tamanho muda.
+Drawable ausente ou zero pula desenho, retoma eventos e preserva RAII.

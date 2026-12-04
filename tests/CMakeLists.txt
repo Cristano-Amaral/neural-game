@@ -14,7 +14,13 @@ target_include_directories(scene_mesh_test PRIVATE "${PROJECT_SOURCE_DIR}/client
 add_test(NAME scene_mesh_test COMMAND scene_mesh_test)
 set_tests_properties(scene_mesh_test PROPERTIES TIMEOUT 10)
 
-foreach(target IN ITEMS sdl_gpu_link_check glm_math_test frame_delta_test scene_mesh_test)
+add_executable(scene_camera_test scene_camera_test.cpp)
+target_include_directories(scene_camera_test PRIVATE "${PROJECT_SOURCE_DIR}/client/src/platform")
+target_link_libraries(scene_camera_test PRIVATE glm::glm)
+add_test(NAME scene_camera_test COMMAND scene_camera_test)
+set_tests_properties(scene_camera_test PROPERTIES TIMEOUT 10)
+
+foreach(target IN ITEMS sdl_gpu_link_check glm_math_test frame_delta_test scene_mesh_test scene_camera_test)
     set_target_properties(${target} PROPERTIES
         CXX_STANDARD 17
         CXX_STANDARD_REQUIRED YES

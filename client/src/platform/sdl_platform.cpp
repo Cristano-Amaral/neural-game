@@ -1,6 +1,8 @@
 #include "sdl_platform.hpp"
 #include "frame_delta.hpp"
 #include "scene_gpu.hpp"
+#include "scene_camera.hpp"
+#include <glm/gtc/type_ptr.hpp>
 
 #define SDL_MAIN_HANDLED
 #include <SDL3/SDL_main.h>
@@ -13,7 +15,6 @@
 
 #include <iostream>
 #include <memory>
-#include <algorithm>
 
 namespace neural_game::platform {
 
@@ -84,7 +85,7 @@ std::string_view SdlPlatform::error_message() const noexcept
 int SdlPlatform::present_solid_window() const
 {
     const std::unique_ptr<SDL_Window, decltype(&SDL_DestroyWindow)> window(
-        SDL_CreateWindow("Neural Game - M1.3", 960, 540, SDL_WINDOW_RESIZABLE), SDL_DestroyWindow);
+        SDL_CreateWindow("Neural Game - M1.4", 960, 540, SDL_WINDOW_RESIZABLE), SDL_DestroyWindow);
     if (!window) {
         return report_error("SDL_CreateWindow");
     }
@@ -112,9 +113,21 @@ int SdlPlatform::present_solid_window() const
     }
 
     core::FrameDelta delta;
+    const SceneCamera camera;
+    glm::mat4 view_projection{1.0f};
+    Uint32 projection_width = 0, projection_height = 0;
+    static_assert(sizeof(glm::mat4) == 64);
     while (process_events(window_id)) {
         update_frame(delta.sample(std::chrono::steady_clock::now()));
 
+        int pixel_width = 0, pixel_height = 0;
+        if (!SDL_GetWindowSizeInPixels(window.get(), &pixel_width, &pixel_height)) {
+            return report_error("SDL_GetWindowSizeInPixels");
+        }
+        if (pixel_width <= 0 || pixel_height <= 0) {
+            SDL_Delay(8);
+            continue;
+        }
         SDL_GPUCommandBuffer* commands = SDL_AcquireGPUCommandBuffer(device.get());
         if (!commands) {
             return report_error("SDL_AcquireGPUCommandBuffer");
@@ -134,6 +147,22 @@ int SdlPlatform::present_solid_window() const
             continue;
         }
 
+        if (width == 0 || height == 0) {
+            // Acquired swapchain textures must be submitted even without a render pass.
+            if (!SDL_SubmitGPUCommandBuffer(commands)) {
+                return report_error("SDL_SubmitGPUCommandBuffer(empty drawable)");
+            }
+            SDL_Delay(8);
+            continue;
+        }
+        if (width != projection_width || height != projection_height) {
+            view_projection = *camera.view_projection(width, height);
+            projection_width = width;
+            projection_height = height;
+            std::cout << "Neural Game: drawable " << width << 'x' << height << std::endl;
+        }
+        SDL_PushGPUVertexUniformData(commands, 0, glm::value_ptr(view_projection),
+                                     sizeof(view_projection));
         SDL_GPUColorTargetInfo target{};
         target.texture = texture;
         target.clear_color = {0.04f, 0.25f, 0.38f, 1.0f};
@@ -158,12 +187,6 @@ int SdlPlatform::present_solid_window() const
             SDL_SubmitGPUCommandBuffer(commands);
             return result;
         }
-        constexpr float aspect = 16.0f / 9.0f;
-        const float w = static_cast<float>(width), h = static_cast<float>(height);
-        const float view_w = std::min(w, h * aspect), view_h = view_w / aspect;
-        const SDL_GPUViewport viewport{(w - view_w) / 2, (h - view_h) / 2,
-                                       view_w, view_h, 0.0f, 1.0f};
-        SDL_SetGPUViewport(pass, &viewport);
         scene.draw(pass);
         SDL_EndGPURenderPass(pass);
         if (!SDL_SubmitGPUCommandBuffer(commands)) {

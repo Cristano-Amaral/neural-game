@@ -778,3 +778,56 @@ O responsável aceitou tecnicamente a M1.3 com base nos resultados T01–T07
 acima, na branch f1/m1.3-plano-primitivas-tridimensionais, sobre a base
 c38edd6537b6092cb51765bf9b87677c46b31145. M1.3 Concluída. A F1 segue
 em andamento.
+
+## F1 / M1.4 — Tentativa 1
+
+Branch f1/m1.4-camera-perspectiva, base a77d726ae7f1a077a365496e2783123791b5e82c,
+igual a main e origin/main locais. PR #8 integra a M1.3 concluída.
+Windows 10.0.26300 x64, VS 2022, MSVC 19.44.35228.0, MSBuild 17.14.51,
+SDK 10.0.26100.0, SDL 3.4.2 e GLM 1.0.2. Debug.
+
+- T01 passou. cmake --preset windows-x64 -B build/m1.4-new e
+  cmake --build build/m1.4-new --config Debug --parallel 4 retornaram 0.
+  Configure 48,8 s, geração 1,1 s. Os dois headers DXIL foram gerados e
+  ligados ao cliente. Reflexão do shader confirma Camera em cb0,space1,
+  column_major float4x4, offset 0 e tamanho 64. Cliente executado de C:/
+  pelo caminho absoluto, relativo ao checkout build/m1.4-new/client/Debug/game_client.exe.
+- T02 passou. scene_camera_test usa a mesma função da plataforma, pose
+  assimétrica e tolerância 0,0001. Verifica eixo óptico central, near 0,
+  far 1 em NDC, escala esperada pelo FOV, redução à metade ao dobrar
+  distância, efeito do aspect e rejeição de largura ou altura zero.
+- T03 passou. ctest --test-dir build/m1.4-new -C Debug --output-on-failure
+  --no-tests=error retornou 0, com 6/6 em 0,71 s, incluindo geometria
+  e delta. Execução direta do cliente com --smoke imprimiu exatamente
+  Neural Game: inicializacao M0.1. e retornou 0.
+- T04 passou. Capturas do desktop em direct3d12 mostraram chão verde,
+  cubo laranja, cilindro azul-violeta e fundo azul-petróleo. O cubo,
+  à direita do centro, encobre a parte inferior do cilindro. Ordem
+  conferida no código: chão, cubo, cilindro. Pose (-5, 5, -8), alvo
+  (0, 0.55, 0), up (0, 1, 0), FOV 42 graus, near 0.1 e far 50.
+- T05 passou. Duas execuções diretas via PowerShell em C:/ pelo caminho
+  absoluto. RUN=1 EXIT=0 e RUN=2 EXIT=0 ao fechar pelo X. Na segunda
+  execução, minimizei, restaurei e maximizei. Capturas confirmaram cena
+  e oclusão após restaurar e maximizar, sem estiramento visível.
+  Drawable normal 960x540 (1,778). Maximizado 1920x1009 (1,903).
+- T06 passou. cmd.exe /d /c 'set SDL_VIDEO_DRIVER=m14_invalid&& build\m1.4-new\client\Debug\game_client.exe'
+  emitiu falha em SDL_Init(SDL_INIT_VIDEO): m14_invalid not available e
+  retornou 1. Por inspeção, tamanho zero antes da aquisição pula a
+  apresentação. Textura ausente cancela o buffer, aguarda e retoma eventos.
+  Textura já adquirida deve ter seu buffer submetido mesmo sem passe.
+  A textura de profundidade segue as dimensões adquiridas. Falhas
+  parciais de GPU foram inspecionadas, sem indução.
+- T07 passou. cmake --preset windows-x64 -B build/m1.4-core-only
+  -DNEURAL_GAME_BUILD_CLIENT=OFF e cmake --build build/m1.4-core-only
+  --config Debug --target game_core retornaram 0. Sem _deps nem entradas
+  SDL3, GLM, FETCHCONTENT ou NEURAL_GAME_DXC no cache. Diff e arquivos
+  novos revisados, git diff --check limpo e artefatos ignorados.
+
+Pronta para revisão de aceitação. F1 em andamento.
+
+### Aceite técnico posterior da M1.4
+
+O responsável aceitou tecnicamente a M1.4 com base nas evidências T01–T07
+da Tentativa 1 na branch f1/m1.4-camera-perspectiva, base
+a77d726ae7f1a077a365496e2783123791b5e82c. A M1.4 está Concluída e a F1
+segue em andamento.

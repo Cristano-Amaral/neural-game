@@ -13,6 +13,8 @@
 
 | F1 | M1.3 | Concluída | [Plano e primitivas tridimensionais](milestones/F1/M1.3_Especificacao.md) | game_platform, client/src/platform/scene_*, shaders/scene.hlsl, presets, scene_mesh_test e documentação | Cena estática com plano, cubo, cilindro, DXIL embutido e oclusão por profundidade. Aceite técnico com [evidências T01–T07](TESTS.md#f1--m13--tentativa-1). |
 
+| F1 | M1.4 | Concluída | [Câmera em perspectiva](milestones/F1/M1.4_Especificacao.md) | game_platform, client/src/platform/scene_camera.hpp, shaders/scene.hlsl, scene_camera_test, CMake e documentação | Pose fixa, matriz de visão-projeção no vertex shader, aspect do drawable e testes CPU. Aceite técnico com [evidências T01–T07](TESTS.md#f1--m14--tentativa-1). |
+
 | Status | Significado |
 |---|---|
 | Em atualização | Execução, revisão ou correção em andamento. |

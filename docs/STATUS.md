@@ -107,3 +107,8 @@ F1 em andamento. Evidências e reprodução em TESTS.md.
 
 Base c38edd6537b6092cb51765bf9b87677c46b31145, merge da M1.2 na main.
 O responsável concedeu o aceite técnico com base nas [evidências T01–T07](TESTS.md#f1--m13--tentativa-1) no Windows x64/Debug com Direct3D 12. A F1 segue em andamento.
+
+## F1 / M1.4 — Concluída
+
+Base a77d726ae7f1a077a365496e2783123791b5e82c. Câmera em perspectiva
+de pose fixa, matriz por uniforme e aspect do drawable. Aceite técnico do responsável com base nas [evidências T01–T07](TESTS.md#f1--m14--tentativa-1). A F1 segue em andamento.

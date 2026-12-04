@@ -20,7 +20,7 @@ add_library(game_platform STATIC sdl_platform.cpp scene_gpu.cpp
     "${shader_dir}/scene_vs.hpp" "${shader_dir}/scene_ps.hpp")
 target_include_directories(game_platform PRIVATE "${shader_dir}")
 target_include_directories(game_platform PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
-target_link_libraries(game_platform PRIVATE SDL3::SDL3-static game_core)
+target_link_libraries(game_platform PRIVATE SDL3::SDL3-static game_core glm::glm)
 set_target_properties(game_platform PROPERTIES
     CXX_STANDARD 17
     CXX_STANDARD_REQUIRED YES
