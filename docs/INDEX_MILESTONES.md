@@ -7,6 +7,8 @@
 | F0 | M0.3 | Concluída | [Abstração mínima de plataforma](milestones/F0/M0.3_Especificacao.md); fechamento integrado pelo merge aacd8c9 | CMakeLists.txt; client/CMakeLists.txt; client/src/main.cpp; client/src/core/; client/src/platform/; alvos game_core, game_platform, game_client; README.md; docs/BUILD_AND_RUN.md; docs/DECISIONS.md; docs/TESTS.md; docs/STATUS.md; docs/phases/F0.md; especificação M0.3 | Núcleo C++17 isolado, opção NEURAL_GAME_BUILD_CLIENT, proprietário SDL RAII sem vídeo, regressões SDL GPU/GLM e documentação; remoção dos marcadores core/platform |
 | F0 | M0.4 | Concluída | [Build e primeiro executável](milestones/F0/M0.4_Especificacao.md); candidata em validação, G0 pendente | tests/CMakeLists.txt; tests/game_client_smoke.cmake; game_client (testado sem alterar seu código); README.md; docs/BUILD_AND_RUN.md; docs/TESTS.md; docs/DECISIONS.md; docs/STATUS.md; docs/phases/F0.md; especificação M0.4 | Smoke real com saída/retorno/timeout; validação em clone novo da base mais arquivos candidatos; instruções e handoff G0; confirmação em clone do commit publicado pendente |
 
+| F1 | M1.1 | Concluída | [Janela e inicialização gráfica](milestones/F1/M1.1_Especificacao.md) | game_client, game_platform, client/src/main.cpp, client/src/platform/, tests/game_client_smoke.cmake, README e docs | Janela SDL, fundo sólido via swapchain e smoke sem vídeo. T03 aprovado pelo responsável. Integração à main pendente. |
+
 | Status | Significado |
 |---|---|
 | Em atualização | Execução, revisão ou correção em andamento. |

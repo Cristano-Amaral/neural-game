@@ -1,4 +1,4 @@
-# Build e execução — F0
+# Build e execução — guia rápido
 
 Requer Windows x64, Git, CMake >= 3.28, VS 2022 ou Build Tools 2022
 com Desktop C++ e Windows SDK. PowerShell na raiz:
@@ -12,7 +12,17 @@ ctest --preset windows-debug --no-tests=error -V
 $LASTEXITCODE
 ```
 
-Esperado: `Neural Game: inicializacao M0.1.` e retorno 0.
+A execução padrão abre a janela `Neural Game - M1.1` e aguarda o
+fechamento pelo controle do sistema. O retorno esperado após fechar é 0.
+
+Para uma verificação que termina sozinha, execute o smoke sem vídeo:
+
+```powershell
+& .\build\windows-x64\client\Debug\game_client.exe --smoke
+$LASTEXITCODE
+```
+
+O smoke imprime `Neural Game: inicializacao M0.1.` e retorna 0.
 Para repetir sem cache: `cmake --preset windows-x64 --fresh`.
 
 ## Ambiente observado — 2026-12-03
@@ -235,3 +245,35 @@ complementar de TESTS.md antes do merge. O smoke exige a mensagem e retorno 0;
 as duas execuções diretas também devem mostrar a mensagem da M0.1.
 Não copiar arquivos locais para esse clone versionado. Aprovação de M0.4 e G0
 pertence ao responsável; F0 continua em validação até o G0 aprovado.
+
+## F1 / M1.1 — Janela SDL GPU
+
+Pré-requisitos: Windows x64 com desktop e driver compatível com SDL GPU, VS
+2022 com Desktop C++, Windows SDK, Git e CMake 3.28 ou superior. SDL 3.4.2
+estática e GLM 1.0.2 continuam fixadas conforme a tabela da F0.
+
+```powershell
+cmake --preset windows-x64 --fresh
+cmake --build --preset windows-debug --parallel 4
+ctest --preset windows-debug --output-on-failure --no-tests=error
+& .\build\windows-x64\client\Debug\game_client.exe --smoke
+$LASTEXITCODE
+& .\build\windows-x64\client\Debug\game_client.exe
+$LASTEXITCODE
+```
+
+No modo padrão, confira o título Neural Game - M1.1, o fundo azul-petróleo e o
+driver GPU no terminal. Minimize, restaure e feche pelo controle do sistema.
+Repita a abertura e o fechamento. Cada saída deve retornar 0. O modo
+--smoke imprime exatamente Neural Game: inicializacao M0.1. e retorna 0.
+
+```powershell
+cmd.exe /d /c 'set SDL_VIDEO_DRIVER=m11_invalid&& build\windows-x64\client\Debug\game_client.exe'
+$LASTEXITCODE
+cmake --preset windows-x64 -B build/m1.1-core-only -DNEURAL_GAME_BUILD_CLIENT=OFF
+cmake --build build/m1.1-core-only --config Debug --target game_core
+```
+
+A falha controlada deve indicar SDL_Init(SDL_INIT_VIDEO) e retornar 1.
+Use um diretório novo para validar o núcleo. Confira ausência de _deps
+e de entradas SDL3, GLM ou FETCHCONTENT no cache isolado.

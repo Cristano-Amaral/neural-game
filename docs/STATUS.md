@@ -88,3 +88,11 @@ saídas, identificação da candidata e limites em TESTS.md.
 Tempos conhecidos: configure 51,4 s + geração 0,7 s (inclui downloads/probes),
 build Debug 29,99 s; CTest 0,32 s. Downloads sem medição separada; esforço
 humano e tempo total não instrumentados. Não iniciar fase posterior.
+
+## F1 em andamento — M1.1 concluída
+
+Tentativa 1 na branch f1/m1.1-janela-inicializacao-grafica, base
+cfea7e697f5e06002c2b738816343221a4025dbb. F0 integrada e G0 aprovado
+no histórico. Build, CTest, smoke, falha controlada e núcleo isolado
+passaram. A janela abriu duas vezes com Direct3D 12 e fechou via Alt+F4
+com retorno 0. Em 2026-12-04, o responsável aprovou o T03 após confirmar o fundo azul-petróleo antes e depois de minimizar e restaurar, e saída 0 ao fechar pelo X. Evidências em TESTS.md. Integração à main pendente.

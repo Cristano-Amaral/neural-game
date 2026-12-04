@@ -3,7 +3,7 @@ if(NOT DEFINED CLIENT_EXECUTABLE OR NOT EXISTS "${CLIENT_EXECUTABLE}")
 endif()
 
 execute_process(
-    COMMAND "${CLIENT_EXECUTABLE}"
+    COMMAND "${CLIENT_EXECUTABLE}" --smoke
     RESULT_VARIABLE client_result
     OUTPUT_VARIABLE client_output
     ERROR_VARIABLE client_error
